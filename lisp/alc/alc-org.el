@@ -139,12 +139,15 @@ it has none."
 
   ;; Workflow tags
   (setq alc-org-next-tag "next"
-        alc-org-project-tag "project")
+        alc-org-project-tag "project"
+        alc-org-routine-tag "routine")
 
   (add-to-list 'org-tag-alist `(,alc-org-project-tag . nil))
   (add-to-list 'org-tag-alist `(,alc-org-next-tag . nil))
+  (add-to-list 'org-tag-alist `(,alc-org-routine-tag . nil))
   (add-to-list 'org-tags-exclude-from-inheritance alc-org-project-tag)
   (add-to-list 'org-tags-exclude-from-inheritance alc-org-next-tag)
+  (add-to-list 'org-tags-exclude-from-inheritance alc-org-routine-tag)
 
   ;; Task types are deliberately local properties: child tasks may represent
   ;; dependencies of a different type.
@@ -331,7 +334,8 @@ time of change will be 23:59 on that day"
 
   ;; I don't want to see these tags in the agenda
   (setq org-agenda-hide-tags-regexp (regexp-opt `(,alc-org-next-tag
-                                                  ,alc-org-project-tag)))
+                                                  ,alc-org-project-tag
+                                                  ,alc-org-routine-tag)))
 
   (defun alc-org-agenda-delete-empty-date-lines ()
     "Delete date-header rows whose configured text is empty."
