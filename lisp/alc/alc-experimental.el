@@ -278,7 +278,8 @@ automated transitions."
               (org-agenda-span ,days)
               (org-agenda-start-day ,first-day)
               (org-agenda-show-all-dates nil)
-              (alc-org-agenda-include-solar nil)))))
+              (org-agenda-skip-function
+               #'alc-org-agenda-skip-astronomical-entry)))))
 
 (defun alc-powerorg-review-past-week-block ()
   "Return a sparse review block covering the past seven days."
@@ -291,7 +292,8 @@ automated transitions."
             (org-agenda-start-with-log-mode 'only)
             (org-agenda-log-mode-items '(closed state))
             (org-deadline-warning-days 0)
-            (alc-org-agenda-include-solar nil))))
+            (org-agenda-skip-function
+             #'alc-org-agenda-skip-astronomical-entry))))
 
 (defun alc-powerorg-review-next-four-weeks-block ()
   "Return a sparse review block covering the next four weeks."
@@ -301,7 +303,8 @@ automated transitions."
             (org-agenda-span 28)
             (org-agenda-show-all-dates nil)
             (org-agenda-entry-types '(:timestamp :sexp :scheduled))
-            (alc-org-agenda-include-solar nil))))
+            (org-agenda-skip-function
+             #'alc-org-agenda-skip-astronomical-entry))))
 
 (defconst alc-powerorg-block-definitions
   '(;; Past-week review: a sparse view of logged task activity.
@@ -397,9 +400,8 @@ automated transitions."
                      (org-agenda-show-all-dates nil)
                      (org-agenda-use-time-grid nil)
                      (org-agenda-entry-types '(:timestamp :sexp))
-                     (alc-org-agenda-include-solar nil)
-                     (alc-org-agenda-include-lunar nil)
-                     (alc-org-agenda-include-holidays nil)
+                     (org-agenda-files
+                      (remove alc-org-calendar-file org-agenda-files))
                      (org-agenda-skip-function
                       '(org-agenda-skip-entry-if
                         'deadline

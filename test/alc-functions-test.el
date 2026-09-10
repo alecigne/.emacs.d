@@ -123,6 +123,41 @@ Org structure without creating deferred log-note prompts."
           (kill-buffer org-agenda-buffer-name))
         (delete-file file))))
 
+  (it "shows lunar events today but not in longer planning views"
+    (let* ((calendar-file
+            (make-temp-file
+             "swanemacs-calendar-" nil ".org"
+             "* Astronomy\n%%(diary-lunar-phases)\n"))
+           (alc-org-calendar-file calendar-file)
+           (org-agenda-files (list calendar-file))
+           (org--diary-sexp-entry-cache (make-hash-table :test #'equal))
+           (org-agenda-buffer-name " *SwanEmacs lunar events test*")
+           (alc-powerorg-view-definitions
+            '((lunar-today
+               :title "Lunar today"
+               :blocks (events-today))
+              (lunar-month
+               :title "Lunar month"
+               :blocks (planning-this-month))
+              (lunar-next-four-weeks
+               :title "Lunar next four weeks"
+               :blocks (review-next-four-weeks)))))
+      (unwind-protect
+          (cl-letf (((symbol-function 'diary-lunar-phases)
+                     (lambda () "Test lunar event")))
+            (dolist (view '(lunar-today lunar-month lunar-next-four-weeks))
+              (save-window-excursion
+                (alc-powerorg-open-view view)
+                (with-current-buffer org-agenda-buffer-name
+                  (if (eq view 'lunar-today)
+                      (expect (buffer-string) :to-match "Test lunar event")
+                    (expect (buffer-string) :not :to-match
+                            "Test lunar event"))))
+              (kill-buffer org-agenda-buffer-name)))
+        (when (get-buffer org-agenda-buffer-name)
+          (kill-buffer org-agenda-buffer-name))
+        (delete-file calendar-file))))
+
   (it "shows only relevant events from tomorrow through the next seven days"
     (let* ((yesterday (format-time-string
                        "%Y-%m-%d %a"
@@ -152,10 +187,15 @@ Org structure without creating deferred log-note prompts."
                                    "* TODO Later meeting\n<%s 10:00>\n")
                            yesterday today tomorrow eight-days-away)
                    "* Calendar\n"
-                   birthday
-                   "%%(alc-org-diary-holidays)\n"
-                   "%%(alc-org-diary-lunar-phases)\n")))
-           (org-agenda-files (list file))
+                   birthday)))
+           (calendar-file
+            (make-temp-file
+             "swanemacs-calendar-" nil ".org"
+             (concat "* Calendar\n"
+                     "%%(org-calendar-holiday)\n"
+                     "%%(diary-lunar-phases)\n")))
+           (alc-org-calendar-file calendar-file)
+           (org-agenda-files (list file calendar-file))
            (org-agenda-buffer-name " *SwanEmacs upcoming events test*")
            (alc-powerorg-view-definitions
             '((upcoming-test
@@ -178,7 +218,8 @@ Org structure without creating deferred log-note prompts."
                 (expect (buffer-string) :not :to-match "Test lunar event"))))
         (when (get-buffer org-agenda-buffer-name)
           (kill-buffer org-agenda-buffer-name))
-        (delete-file file)))))
+        (delete-file file)
+        (delete-file calendar-file)))))
 
 (describe "SwanEmacs startup"
   (it "loads every public configuration module"

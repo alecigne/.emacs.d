@@ -395,38 +395,26 @@ time of change will be 23:59 on that day"
 
   ;; Some computed calendar entries are displayed in the agenda
 
-  (defvar alc-org-agenda-include-solar t
-    "Non-nil means include daily solar events in agenda views.")
-
-  (defvar alc-org-agenda-include-lunar t
-    "Non-nil means include lunar events in agenda views.")
-
-  (defvar alc-org-agenda-include-holidays t
-    "Non-nil means include calendar holidays in agenda views.")
-
-  (defun alc-org-diary-holidays ()
-    "Return today's holidays when calendar holidays are enabled."
-    (when alc-org-agenda-include-holidays
-      (org-calendar-holiday)))
-
   (defun alc-org-diary-sunrise ()
-    "Return today's sunrise as a diary entry when solar events are enabled."
-    (when alc-org-agenda-include-solar
-      (replace-regexp-in-string
-       "\\(Sunrise [^ ]*\\).*" "\\1"
-       (diary-sunrise-sunset))))
+    "Return today's sunrise as a diary entry."
+    (replace-regexp-in-string
+     "\\(Sunrise [^ ]*\\).*" "\\1"
+     (diary-sunrise-sunset)))
 
   (defun alc-org-diary-sunset ()
-    "Return today's sunset as a diary entry when solar events are enabled."
-    (when alc-org-agenda-include-solar
-      (replace-regexp-in-string
-       ".*\\(unset [^ ]*\\).*(\\(.*\\)" "S\\1 (after \\2"
-       (diary-sunrise-sunset))))
+    "Return today's sunset as a diary entry."
+    (replace-regexp-in-string
+     ".*\\(unset [^ ]*\\).*(\\(.*\\)" "S\\1 (after \\2"
+     (diary-sunrise-sunset)))
 
-  (defun alc-org-diary-lunar-phases ()
-    "Return today's lunar event when lunar events are enabled."
-    (when alc-org-agenda-include-lunar
-      (diary-lunar-phases)))
+  (defun alc-org-agenda-skip-astronomical-entry ()
+    "Skip a SwanEmacs solar or lunar diary expression at point."
+    (when (save-excursion
+            (beginning-of-line)
+            (looking-at-p
+             (concat "%%(\\(?:alc-org-diary-\\(?:sunrise\\|sunset\\)"
+                     "\\|diary-lunar-phases\\))")))
+      (line-end-position)))
 
   ;; Events today
   (setq alc-org-agenda-block-events-today

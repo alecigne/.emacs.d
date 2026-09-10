@@ -6,10 +6,10 @@
 
 * Holidays
 
-%%(alc-org-diary-holidays)
+%%(org-calendar-holiday)
 
 * Astronomy
 
 %%(alc-org-diary-sunrise)
 %%(alc-org-diary-sunset)
-%%(alc-org-diary-lunar-phases)
+%%(diary-lunar-phases)
