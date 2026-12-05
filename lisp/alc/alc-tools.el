@@ -399,6 +399,17 @@ the date DATE."
   (setq org-plantuml-jar-path (expand-file-name "bin/plantuml.jar"
                                                 alc-home-dir)))
 
+;; ** BASIC
+
+(use-package basic-mode
+  :ensure t
+  :mode ("\\.bas\\'" . basic-qb45-mode)
+  :custom
+  (basic-indent-offset 2)
+  :hook
+  (basic-qb45-mode . (lambda ()
+                       (setq-local indent-tabs-mode nil))))
+
 ;; * Network
 
 (use-package restclient
