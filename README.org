@@ -30,7 +30,8 @@ It uses John Wiegley's [[https://github.com/jwiegley/use-package][use-package]] 
   + =alc-core.el= -- the core configuration, shared across all
     workflows.
   + =alc-tools.el= -- domain-specific tools and integrations.
-  + =alc-org.el= -- my [[https://orgmode.org/][Org-mode]] config.
+  + =alc-org.el= -- my [[https://orgmode.org/][Org-mode]] config, which itself loads
+    =alc-org-agenda.el= for agenda blocks and views.
   + =alc-experimental.el= -- experimental and in-progress
     configuration.
 
