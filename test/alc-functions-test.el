@@ -92,22 +92,57 @@ Org structure without creating deferred log-note prompts."
       (expect (alc-org-project-pages--title file)
               :to-equal (file-name-base file)))))
 
-(describe "alc-powerorg-view-definition"
+(describe "the Org agenda dispatcher"
+  (it "opens the integrated views with both primary and planning keys"
+    (let* ((file (make-temp-file
+                  "swanemacs-agenda-" nil ".org"
+                  (concat "* PROG Writing report\n"
+                          "* TODO Review draft :next:\n"
+                          "* TODO Plan trip :project:\n"
+                          "* TODO Process mail :inbox:\n"
+                          "* MAYB Learn guitar\n"
+                          "* TODO Buy coffee\n:PROPERTIES:\n:TYPE: buy\n:END:\n"
+                          "* TODO Wash floor\nSCHEDULED: "
+                          (format-time-string "<%Y-%m-%d %a>\n")
+                          ":PROPERTIES:\n:TYPE: clean\n:END:\n"
+                          "* Meeting\n" (format-time-string "<%Y-%m-%d %a>\n"))))
+           (org-agenda-files (list file))
+           (org-agenda-buffer-name " *SwanEmacs dispatcher test*"))
+      (unwind-protect
+          (save-window-excursion
+            (dolist (entry '(("g" "Writing report") ("pg" "Writing report")
+                             ("r" "Learn guitar") ("pr" "Learn guitar")
+                             ("c" "Wash floor") ("pl" "Wash floor")
+                             ("u" "Buy coffee") ("v" "Meeting")
+                             ("pi" "Process mail") ("pc" "Plan trip")
+                             ("pn" "Review draft") ("pp" "Buy coffee")
+                             ("pe" "Meeting") ("pm" "Meeting")))
+              (org-agenda nil (car entry))
+              (with-current-buffer org-agenda-buffer-name
+                (expect (buffer-string) :to-match (cadr entry)))
+              (kill-buffer org-agenda-buffer-name)))
+        (when (get-buffer org-agenda-buffer-name)
+          (kill-buffer org-agenda-buffer-name))
+        (when (find-buffer-visiting file)
+          (kill-buffer (find-buffer-visiting file)))
+        (delete-file file)))))
+
+(describe "alc-org-agenda-view-definition"
   (it "returns an explicitly defined view"
-    (let ((alc-powerorg-view-definitions
+    (let ((alc-org-agenda-view-definitions
            '((overview :title "Overview" :blocks (inbox calendar))))
-          (alc-powerorg-block-definitions nil))
-      (expect (alc-powerorg-view-definition 'overview)
+          (alc-org-agenda-block-definitions nil))
+      (expect (alc-org-agenda-view-definition 'overview)
               :to-equal '(:title "Overview" :blocks (inbox calendar)))))
 
   (it "synthesizes a view from a view-enabled block"
-    (let ((alc-powerorg-view-definitions nil)
-          (alc-powerorg-block-definitions
+    (let ((alc-org-agenda-view-definitions nil)
+          (alc-org-agenda-block-definitions
            '((inbox :title "Inbox" :view t))))
-      (expect (alc-powerorg-view-definition 'inbox)
+      (expect (alc-org-agenda-view-definition 'inbox)
               :to-equal '(:title "Inbox" :blocks (inbox))))))
 
-(describe "the PowerOrg events view"
+(describe "the Org agenda events view"
   (it "shows an unfinished event from the past"
     (let* ((file (make-temp-file
                   "swanemacs-event-" nil ".org"
@@ -116,7 +151,7 @@ Org structure without creating deferred log-note prompts."
            (org-agenda-buffer-name " *SwanEmacs events test*"))
       (unwind-protect
           (save-window-excursion
-            (alc-powerorg-open-view 'events)
+            (org-agenda nil "pe")
             (with-current-buffer org-agenda-buffer-name
               (expect (buffer-string) :to-match "Past meeting")))
         (when (get-buffer org-agenda-buffer-name)
@@ -132,7 +167,7 @@ Org structure without creating deferred log-note prompts."
            (org-agenda-files (list calendar-file))
            (org--diary-sexp-entry-cache (make-hash-table :test #'equal))
            (org-agenda-buffer-name " *SwanEmacs lunar events test*")
-           (alc-powerorg-view-definitions
+           (alc-org-agenda-view-definitions
             '((lunar-today
                :title "Lunar today"
                :blocks (events-today))
@@ -147,7 +182,7 @@ Org structure without creating deferred log-note prompts."
                      (lambda () "Test lunar event")))
             (dolist (view '(lunar-today lunar-month lunar-next-four-weeks))
               (save-window-excursion
-                (alc-powerorg-open-view view)
+                (alc-org-agenda-open-view view)
                 (with-current-buffer org-agenda-buffer-name
                   (if (eq view 'lunar-today)
                       (expect (buffer-string) :to-match "Test lunar event")
@@ -197,7 +232,7 @@ Org structure without creating deferred log-note prompts."
            (alc-org-calendar-file calendar-file)
            (org-agenda-files (list file calendar-file))
            (org-agenda-buffer-name " *SwanEmacs upcoming events test*")
-           (alc-powerorg-view-definitions
+           (alc-org-agenda-view-definitions
             '((upcoming-test
                :title "Upcoming test"
                :blocks (upcoming-events)))))
@@ -207,7 +242,7 @@ Org structure without creating deferred log-note prompts."
                     ((symbol-function 'diary-lunar-phases)
                      (lambda () "Test lunar event")))
             (save-window-excursion
-              (alc-powerorg-open-view 'upcoming-test)
+              (alc-org-agenda-open-view 'upcoming-test)
               (with-current-buffer org-agenda-buffer-name
                 (expect (buffer-string) :to-match "Upcoming meeting")
                 (expect (buffer-string) :to-match "Test birthday")

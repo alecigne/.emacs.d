@@ -38,7 +38,7 @@
 
   (defconst alc-org-inbox-file
     (expand-file-name "inbox.org" org-directory)
-    "File receiving unprocessed PowerOrg captures.")
+    "File receiving unprocessed captures.")
 
   (let* ((theme (alc-hex-from-string-palette alc-heading-palette))
          (faces '(org-level-1 org-level-2 org-level-3 org-level-4 org-level-5)))
@@ -420,136 +420,7 @@ time of change will be 23:59 on that day"
                      "\\|diary-lunar-phases\\))")))
       (line-end-position)))
 
-  ;; Events today
-  (setq alc-org-agenda-block-events-today
-        '(agenda nil
-                 ((org-agenda-span 'day)
-                  (org-agenda-use-time-grid nil)
-                  (org-agenda-entry-types '(:timestamp :sexp))
-                  (org-agenda-overriding-header "Events today")
-                  (org-agenda-skip-function
-                   '(org-agenda-skip-entry-if
-                     'deadline
-                     'todo '("WAIT" "HOLD" "DONE" "CNCL"))))))
-
-  ;; Scheduled today
-  (setq alc-org-agenda-block-scheduled-today
-        '(agenda nil
-                 ((org-agenda-span 'day)
-                  (org-agenda-entry-types '(:scheduled))
-                  (org-agenda-overriding-header "Scheduled today")
-                  (org-agenda-skip-function
-                   '(or (org-agenda-skip-entry-if
-                         'todo '("WAIT" "HOLD" "DONE" "CNCL"))
-                        (alc-org-skip-subtree-when
-                         #'(lambda ()
-                             (equal (org-entry-get nil "TYPE") "clean"))))))))
-
-  ;; Tasks in the inbox
-  (setq alc-org-agenda-block-inbox
-        '(tags-todo "inbox"
-                    ((org-agenda-overriding-header "Inbox\n"))))
-
-  ;; Deadlines
-  (setq alc-org-agenda-block-deadlines
-        '(agenda ""
-                 ((org-agenda-overriding-header "Deadlines")
-                  (org-agenda-format-date "")
-                  (org-agenda-span 'day)
-                  (org-agenda-entry-types '(:deadline))
-                  (org-deadline-warning-days 28)
-                  (org-agenda-time-grid nil)
-                  (org-agenda-sorting-strategy '(deadline-up))
-                  (org-agenda-skip-function
-                   '(org-agenda-skip-entry-if 'todo '("DONE" "CNCL"))))))
-
-  ;; Waiting
-  (setq alc-org-agenda-block-waiting
-        '(todo "WAIT"
-               ((org-agenda-overriding-header "Waiting for something\n"))))
-
-  ;; Next
-  (setq alc-org-agenda-block-next
-        '(tags alc-org-next-tag
-               ((org-agenda-overriding-header "Task pool\n")
-                (org-agenda-skip-function
-                 '(org-agenda-skip-entry-if
-                   'scheduled 'timestamp)))))
-
-  (setq alc-org-agenda-block-projects
-        '(tags-todo alc-org-project-tag
-                    ;; Don't dim tasks in the projet view - by definition, a
-                    ;; project is very often blocked by children
-                    ((org-agenda-overriding-header "Projects\n")
-                     (org-agenda-dim-blocked-tasks nil))))
-
-  ;; Review
-  (setq org-agenda-custom-command-review
-        '("r" "Review"
-          ((todo ""
-                 ((org-agenda-overriding-header "Unscheduled")
-                  (org-agenda-skip-function
-                   '(or (org-agenda-skip-entry-if 'timestamp)
-                        (alc-org-skip-entry-when
-                         #'(lambda ()
-                             (let ((todo-state (org-entry-get nil "TODO"))
-                                   (tags (org-get-tags)))
-                               (or (member todo-state '("HOLD" "WAIT"))
-                                   (member alc-org-next-tag tags)
-                                   (cl-intersection '("@computer" "@outside") tags)))))))))
-           (todo ""
-                 ((org-agenda-overriding-header "Unscheduled - @computer\n")
-                  (org-agenda-skip-function
-                   '(or (org-agenda-skip-entry-if 'timestamp)
-                        (alc-org-skip-entry-when
-                         #'(lambda ()
-                             (let ((todo-state (org-entry-get nil "TODO"))
-                                   (tags (org-get-tags)))
-                               (or (member todo-state '("HOLD" "WAIT"))
-                                   (member alc-org-next-tag tags)
-                                   (not (member "@computer" tags))))))))))
-           (todo ""
-                 ((org-agenda-overriding-header "Unscheduled - @outside\n")
-                  (org-agenda-skip-function
-                   '(or (org-agenda-skip-entry-if 'timestamp)
-                        (alc-org-skip-entry-when
-                         #'(lambda ()
-                             (let ((todo-state (org-entry-get nil "TODO"))
-                                   (tags (org-get-tags)))
-                               (or (member todo-state '("HOLD" "WAIT"))
-                                   (member alc-org-next-tag tags)
-                                   (not (member "@outside" tags))))))))))
-           (todo "HOLD"
-                 ((org-agenda-overriding-header "On hold\n"))))))
-
-  ;; Final commands
-  (setq org-agenda-custom-commands
-        `(("g" "Get Things Done"
-           (,alc-org-agenda-block-events-today
-            ,alc-org-agenda-block-scheduled-today
-            ,alc-org-agenda-block-deadlines
-            ,alc-org-agenda-block-waiting
-            ,alc-org-agenda-block-inbox
-            ,alc-org-agenda-block-next
-            ,alc-org-agenda-block-projects))
-          ;; TODO It would be nice to hide sunrise and sunset in this view
-          ("v" "Events this month"
-           agenda ""
-           ((org-agenda-overriding-header "Events this month")
-            (org-agenda-entry-types '(:timestamp :sexp))
-            (org-agenda-span 'month)
-            ;; Dimmed events are easy to miss in this view
-            (org-agenda-dim-blocked-tasks nil)))
-          ("c" "Cleaning tasks"
-           agenda nil
-           ((org-agenda-span 'day)
-            (org-agenda-time-grid nil)
-            (org-agenda-overriding-header "Cleaning tasks\n")
-            (org-agenda-skip-function
-             '(alc-org-skip-subtree-when
-               #'(lambda ()
-                   (not (equal (org-entry-get nil "TYPE") "clean")))))))
-          ,org-agenda-custom-command-review))
+  (require 'alc-org-agenda)
 
   ;; * Babel
 
@@ -781,6 +652,19 @@ With prefix argument ALL, toggle drawers in the entire buffer."
   ;; from within Emacs.
   ;; https://github.com/howardabrams/demo-it
   :ensure t)
+
+;; ** Recurring appointments
+
+(defun org-edna-action/alc-org-flush-log! (_last-entry)
+  "Store a pending timestamp log before another Edna action replaces it.
+Edna syntax: alc-org-flush-log!().
+Use between state and planning changes in a trigger.  Interactive note
+prompts are not handled by this action; use timestamp logging for the
+automated transitions."
+  (when (and org-log-setup (memq org-log-note-how '(time state)))
+    (save-window-excursion
+      (save-excursion
+        (org-add-log-note)))))
 
 (use-package org-edna
   ;; Edna provides an extensible means of specifying conditions which must be
