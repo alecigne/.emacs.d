@@ -93,7 +93,7 @@ Org structure without creating deferred log-note prompts."
               :to-equal (file-name-base file)))))
 
 (describe "the Org agenda dispatcher"
-  (it "opens the integrated views with both primary and planning keys"
+  (it "opens each view with its assigned dispatcher key"
     (let* ((file (make-temp-file
                   "swanemacs-agenda-" nil ".org"
                   (concat "* PROG Writing report\n"
@@ -110,13 +110,13 @@ Org structure without creating deferred log-note prompts."
            (org-agenda-buffer-name " *SwanEmacs dispatcher test*"))
       (unwind-protect
           (save-window-excursion
-            (dolist (entry '(("g" "Writing report") ("pg" "Writing report")
-                             ("r" "Learn guitar") ("pr" "Learn guitar")
-                             ("c" "Wash floor") ("pl" "Wash floor")
-                             ("u" "Buy coffee") ("v" "Meeting")
-                             ("pi" "Process mail") ("pc" "Plan trip")
-                             ("pn" "Review draft") ("pp" "Buy coffee")
-                             ("pe" "Meeting") ("pm" "Meeting")))
+            (dolist (entry '(("g" "Writing report") ("pr" "Learn guitar")
+                             ("pe" "Meeting") ("pE" "Meeting")
+                             ("pm" "Meeting")
+                             ("wg" "Writing report")
+                             ("wi" "Process mail") ("wn" "Review draft")
+                             ("wp" "Plan trip") ("wu" "Buy coffee")
+                             ("cc" "Wash floor") ("cp" "Buy coffee")))
               (org-agenda nil (car entry))
               (with-current-buffer org-agenda-buffer-name
                 (expect (buffer-string) :to-match (cadr entry)))

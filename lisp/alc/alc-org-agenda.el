@@ -252,11 +252,11 @@ A nil CONTEXT selects entries without either review context."
                                        "clean"))))))))
     ;; Cleaning: today's scheduled tasks classified as cleaning.
     (cleaning
-     :title "Cleaning tasks"
+     :title "Cleaning"
      :view t
      :renderer agenda
      :block (agenda ""
-                    ((org-agenda-overriding-header "Cleaning tasks")
+                    ((org-agenda-overriding-header "Cleaning")
                      (org-agenda-span 'day)
                      (org-agenda-time-grid nil)
                      (org-agenda-skip-function
@@ -301,7 +301,7 @@ Blocks marked with `:view t' also provide an implicit one-block view.")
      :title "Events"
      :blocks (past-events events-today upcoming-events))
     (unscheduled
-     :title "Unscheduled by context"
+     :title "Unscheduled"
      :blocks (unassigned at-computer outside on-hold))
     ;; GTD: the operational view for events and actionable work.
     (gtd
@@ -334,21 +334,21 @@ Blocks marked with `:view t' also provide an implicit one-block view.")
 
 (setq org-agenda-custom-commands
       `(("g" "Get Things Done" alc-org-agenda-open-view 'gtd)
-        ("r" "Weekly review" alc-org-agenda-open-view 'weekly-review)
-        ("c" "Cleaning tasks" alc-org-agenda-open-view 'cleaning)
-        ("u" "Unscheduled by context" alc-org-agenda-open-view 'unscheduled)
-        ("v" "Events this month" alc-org-agenda-open-view 'events-this-month)
         ("p" . "Planning")
-        ("pg" "Get Things Done" alc-org-agenda-open-view 'gtd)
         ("pr" "Weekly review" alc-org-agenda-open-view 'weekly-review)
-        ("pp" "Purchases" alc-org-agenda-open-view 'purchases)
-        ("pc" "Current projects" alc-org-agenda-open-view 'current-projects)
-        ("pn" "Next actions" alc-org-agenda-open-view 'next-actions)
-        ("pi" "Inbox" alc-org-agenda-open-view 'inbox)
         ("pe" "Events" alc-org-agenda-open-view 'events)
-        ("pl" "Cleaning tasks" alc-org-agenda-open-view 'cleaning)
+        ("pE" "Events this month" alc-org-agenda-open-view 'events-this-month)
         ("pm" "Planning this month" alc-org-agenda-open-view
-         'planning-this-month)))
+         'planning-this-month)
+        ("w" . "Workflows")
+        ("wg" "Get Things Done" alc-org-agenda-open-view 'gtd)
+        ("wi" "Inbox" alc-org-agenda-open-view 'inbox)
+        ("wn" "Next actions" alc-org-agenda-open-view 'next-actions)
+        ("wp" "Current projects" alc-org-agenda-open-view 'current-projects)
+        ("wu" "Unscheduled" alc-org-agenda-open-view 'unscheduled)
+        ("c" . "Contexts")
+        ("cc" "Cleaning" alc-org-agenda-open-view 'cleaning)
+        ("cp" "Purchases" alc-org-agenda-open-view 'purchases)))
 
 (provide 'alc-org-agenda)
 ;;; alc-org-agenda.el ends here
