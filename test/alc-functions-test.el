@@ -136,6 +136,14 @@ Org structure without creating deferred log-note prompts."
     (alc-switch-perspective)
     (expect 'persp-switch :to-have-been-called-with "~/org/"))
 
+  (it "shows the project label only outside its own workspace"
+    (let ((projectile-project-name "Emacs config"))
+      (spy-on 'projectile-project-root :and-return-value temporary-file-directory)
+      (spy-on 'persp-current-name :and-return-value "main")
+      (expect (alc-projectile-mode-line) :to-equal "  π[Emacs config]")
+      (spy-on 'persp-current-name :and-return-value temporary-file-directory)
+      (expect (alc-projectile-mode-line) :to-be nil)))
+
   (it "restores a split without reopening the picker or mixing same-named roots"
     (let* ((dir (make-temp-file "alc-workspaces-" t))
            (a (expand-file-name "one/app/" dir))

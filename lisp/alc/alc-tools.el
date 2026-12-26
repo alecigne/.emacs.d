@@ -62,13 +62,22 @@
   (projectile-require-project-root t)
   ;; A file in the project may already be open in a different workspace.
   (projectile-current-project-on-switch 'keep)
+  ;; Leave the modeline empty until Projectile knows the buffer's project.
+  (projectile-mode-line-prefix "")
+  ;; Show the project only when the perspective doesn't already identify it.
+  (projectile-mode-line-function #'alc-projectile-mode-line)
   :init
   (keymap-set global-map "C-c p" 'projectile-command-map)
   :config
   (projectile-mode)
-  (setq projectile-mode-line-function
-        (lambda () (format " π[%s]" (projectile-project-name))))
   (setq projectile-switch-project-action #'alc-open-project-workspace))
+
+(defun alc-projectile-mode-line ()
+  "Label a project outside the current workspace, accounting for symlinks."
+  (when-let* ((root (projectile-project-root)))
+    (let ((name (and (persp-curr) (persp-current-name))))
+      (unless (and name (file-name-absolute-p name) (file-equal-p root name))
+        (format "  π[%s]" (projectile-project-name root))))))
 
 (defun alc-open-project-workspace ()
   "Resume the selected Projectile directory or open its first file."

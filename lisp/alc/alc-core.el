@@ -64,10 +64,7 @@ Original idea from https://redd.it/rg9ojl."
   (load-theme 'doom-dark+ t)
   (doom-themes-org-config)
 
-  ;; Blue modeline, but not the one set by `doom-dark+-blue-modeline'
   (custom-set-faces
-   '(mode-line ((t (:background "#204a87" :foreground "#ffffff"))))
-   '(mode-line-inactive ((t (:background "#152f52" :foreground "#888888"))))
    '(font-lock-comment-face ((t (:foreground "#5f9253"))))))
 
 (defun alc-set-font (font height)
@@ -199,7 +196,7 @@ Original idea from https://redd.it/rg9ojl."
   (persp-mode-prefix-key (kbd "C-c M-p"))
   ;; Cycle through perspectives in creation order.
   (persp-sort 'oldest)
-  (persp-modestring-short t)
+  (persp-show-modestring nil)
   :init
   (persp-mode 1))
 
@@ -238,8 +235,9 @@ Original idea from https://redd.it/rg9ojl."
 
 ;; * Modeline
 
-(size-indication-mode t)
-(column-number-mode t)
+(column-number-mode 1)
+
+(require 'alc-modeline)
 
 (use-package hide-mode-line
   ;; An Emacs plugin that hides (or masks) the current buffer's mode-line.
