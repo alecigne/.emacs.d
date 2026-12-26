@@ -25,17 +25,17 @@
          ("M-g M-g" . avy-goto-line)
          )
   :custom
-  (avy-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
+  (avy-keys '(?q ?s ?d ?f ?g ?h ?j ?k ?l ?m))
   (avy-background t)
   (avy-style 'de-bruijn)
   :config
   (setq avy-all-windows 'all-frames)
   (setq avy-all-windows-alt t)
   (setq avy-dispatch-alist
-        '((?m . avy-action-mark)
+        '((?M . avy-action-mark)
           (?c . avy-action-copy)
           (?y . avy-action-yank)
-          (?k . avy-action-kill-move)
+          (?x . avy-action-kill-move)
           (?K . avy-action-kill-stay)
           (?t . avy-action-teleport)
           (?w . avy-action-ispell)
@@ -45,8 +45,12 @@
   :ensure t
   :bind (("M-o" . ace-window))
   :custom
-  (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l ?m))
-  (aw-background t))
+  (aw-keys '(?q ?s ?d ?f ?g ?h ?j ?k ?l ?m))
+  (aw-background t)
+  :config
+  ;; Keep swap and buffer selection off the AZERTY hint keys.
+  (setq aw-dispatch-alist
+        (cl-sublis '((?m . ?w) (?j . ?J)) aw-dispatch-alist)))
 
 ;; * Pulsar
 
