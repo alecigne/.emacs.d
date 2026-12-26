@@ -673,6 +673,7 @@ automated transitions."
   :ensure t
   :after org
   :demand t
+  :delight
   :config
   (org-edna-mode 1))
 
