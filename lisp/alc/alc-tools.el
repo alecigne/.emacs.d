@@ -60,13 +60,27 @@
   (projectile-project-root-functions '(alc-projectile-known-root))
   ;; Outside a project, signal an error instead of prompting for one.
   (projectile-require-project-root t)
+  ;; A file in the project may already be open in a different workspace.
+  (projectile-current-project-on-switch 'keep)
   :init
   (keymap-set global-map "C-c p" 'projectile-command-map)
   :config
   (projectile-mode)
   (setq projectile-mode-line-function
         (lambda () (format " π[%s]" (projectile-project-name))))
-  (setq projectile-switch-project-action #'projectile-dispatch))
+  (setq projectile-switch-project-action #'alc-open-project-workspace))
+
+(defun alc-open-project-workspace ()
+  "Resume the selected Projectile directory or open its first file."
+  ;; The directory identifies the destination even when two projects have
+  ;; the same basename or the source buffer sets projectile-project-name.
+  (let* ((root (file-name-as-directory (expand-file-name default-directory)))
+         (name (abbreviate-file-name root))
+         (new (not (member name (persp-names)))))
+    (persp-switch name)
+    (when new
+      (setq-local default-directory root)
+      (projectile-find-file))))
 
 (use-package ibuffer-projectile
   ;; Group buffers in ibuffer list by projectile project
@@ -79,22 +93,6 @@
               (ibuffer-projectile-set-filter-groups)
               (unless (eq ibuffer-sorting-mode 'alphabetic)
                 (ibuffer-do-sort-by-alphabetic)))))
-
-(use-package persp-projectile
-  ;; Perspective integration with Projectile.
-  ;; https://github.com/bbatsov/persp-projectile
-  :ensure t
-  :after (perspective projectile)
-  :config
-  (defun alc-move-buffer-to-project-perspective ()
-    "Move a buffer to its project perspective."
-    (interactive)
-    (when (and (projectile-project-p)
-               (not (string= (projectile-project-name) (persp-current-name))))
-      (let ((source-buffer (buffer-name)))
-        (persp-switch (projectile-project-name))
-        (persp-set-buffer source-buffer)
-        (persp-switch-to-buffer* source-buffer)))))
 
 ;; ** TODOs
 

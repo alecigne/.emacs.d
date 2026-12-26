@@ -123,6 +123,52 @@ Org structure without creating deferred log-note prompts."
                     :to-equal (file-name-as-directory (file-truename target))))
         (delete-directory dir t)))))
 
+(describe "project workspaces"
+  (it "offers short names and disambiguates projects with the same basename"
+    (spy-on 'persp-names :and-return-value
+            '("main" "~/org/" "~/.emacs.d/" "~/one/app/" "~/two/app/"))
+    (spy-on 'completing-read :and-call-fake
+            (lambda (_ choices &rest _)
+              (expect (mapcar #'car choices)
+                      :to-equal '("main" "org" ".emacs.d" "~/one/app/" "~/two/app/"))
+              "org"))
+    (spy-on 'persp-switch)
+    (alc-switch-perspective)
+    (expect 'persp-switch :to-have-been-called-with "~/org/"))
+
+  (it "restores a split without reopening the picker or mixing same-named roots"
+    (let* ((dir (make-temp-file "alc-workspaces-" t))
+           (a (expand-file-name "one/app/" dir))
+           (b (expand-file-name "two/app/" dir))
+           (original (persp-current-name))
+           (projectile-project-name "Source buffer")
+           (opened nil))
+      (unwind-protect
+          (progn
+            (make-directory a t)
+            (make-directory b t)
+            (spy-on 'projectile-find-file :and-call-fake
+                    (lambda () (push default-directory opened)))
+            (let ((default-directory a)) (alc-open-project-workspace))
+            (split-window-below)
+            (let ((default-directory b)) (alc-open-project-workspace))
+            (expect (length (window-list)) :to-equal 1)
+            (let ((default-directory a)) (alc-open-project-workspace))
+            (expect (length (window-list)) :to-equal 2)
+            (expect opened :to-equal (list b a)))
+        (persp-switch original)
+        (dolist (root (list a b))
+          (when (member (abbreviate-file-name root) (persp-names))
+            (persp-kill (abbreviate-file-name root))))
+        (delete-directory dir t))))
+
+  (it "offers all Consult sources only with a prefix argument"
+    (spy-on 'consult-buffer)
+    (alc-workspace-buffer nil)
+    (expect 'consult-buffer :to-have-been-called-with '(persp-consult-source))
+    (alc-workspace-buffer '(4))
+    (expect 'consult-buffer :to-have-been-called-with nil)))
+
 (describe "the Org agenda dispatcher"
   (it "opens each view with its assigned dispatcher key"
     (let* ((file (make-temp-file

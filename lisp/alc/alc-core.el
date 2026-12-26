@@ -191,10 +191,44 @@ Original idea from https://redd.it/rg9ojl."
   ;; like Awesome and XMonad, and Spaces on the Mac.
   ;; https://github.com/nex3/perspective-el
   :ensure t
-  :bind (("C-x k" . persp-kill-buffer*))
-  :custom (persp-mode-prefix-key (kbd "C-c M-p"))
+  :bind (("C-x k" . persp-kill-buffer*)
+         ("C-<tab>" . persp-next)
+         ("C-S-<tab>" . persp-prev))
+  :chords ((";p" . alc-switch-perspective))
+  :custom
+  (persp-mode-prefix-key (kbd "C-c M-p"))
+  ;; Cycle through perspectives in creation order.
+  (persp-sort 'oldest)
+  (persp-modestring-short t)
   :init
-  (persp-mode))
+  (persp-mode 1))
+
+(defun alc-perspective-label (name)
+  "Shorten project paths for display in the picker and modeline."
+  (if (file-name-absolute-p name)
+      (file-name-nondirectory (directory-file-name name))
+    name))
+
+(defun alc-switch-perspective ()
+  "Switch by short name, showing paths only for ambiguous names."
+  (interactive)
+  (let* ((names (persp-names))
+         (labels (mapcar #'alc-perspective-label names))
+         (choices (cl-mapcar (lambda (label name)
+                               (cons (if (> (cl-count label labels :test #'equal) 1)
+                                         name label)
+                                     name))
+                             labels names))
+         (choice (completing-read "Perspective: " choices)))
+    (persp-switch (or (cdr (assoc choice choices)) choice))))
+
+(use-package tab-line
+  ;; Keep editor tabs local to each window and leave sidebars alone.
+  :hook (find-file . tab-line-mode)
+  :custom
+  (tab-line-tabs-function
+   (lambda ()
+     (seq-filter #'buffer-file-name (tab-line-tabs-fixed-window-buffers)))))
 
 (use-package ibuffer
   ;; IBuffer is a major mode for viewing a list of buffers and operating on them
@@ -399,14 +433,20 @@ Original idea from https://redd.it/rg9ojl."
 
 (setq isearch-allow-scroll 'unlimited)
 
+(defun alc-workspace-buffer (all)
+  "Select a workspace buffer, or use all Consult sources with prefix ALL."
+  (interactive "P")
+  (consult-buffer (unless all '(persp-consult-source))))
+
 (use-package consult
   ;; Consult provides practical commands based on the Emacs completion
   ;; function completing-read.
   ;; https://github.com/minad/consult
   :ensure t
+  :commands consult-buffer
   :bind
   (;; C-x
-   ("C-x b"     . consult-buffer)
+   ("C-x b"     . alc-workspace-buffer)
    ;; Yank
    ("M-y"       . consult-yank-pop)
    ;; M-g (goto-map)
@@ -428,7 +468,7 @@ Original idea from https://redd.it/rg9ojl."
    ("M-s m"     . consult-multi-occur)
    ("M-s k"     . consult-keep-lines)
    ("M-s u"     . consult-focus-lines))
-  :chords ((";b" . consult-buffer)
+  :chords ((";b" . alc-workspace-buffer)
            (";l" . consult-line))
   :init
   :config
@@ -454,11 +494,19 @@ Original idea from https://redd.it/rg9ojl."
   ;; Treemacs is a file and project explorer.
   ;; https://github.com/Alexander-Miller/treemacs
   :ensure t
+  :custom
+  (treemacs-user-mode-line-format '(" Treemacs"))
   :config
   (treemacs-follow-mode t)
-  (treemacs-project-follow-mode t)
   :bind
   (:map global-map ("C-x t t"   . treemacs)))
+
+(use-package treemacs-perspective
+  :ensure t
+  :after (treemacs perspective)
+  :demand t
+  :config
+  (treemacs-set-scope-type 'Perspectives))
 
 ;; * Interaction
 
