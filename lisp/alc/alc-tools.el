@@ -38,8 +38,28 @@
   :ensure t
   :preface
   (autoload 'projectile-command-map "projectile" nil nil 'keymap)
+
+  (defun alc-projectile-known-root (dir)
+    "Return the nearest manually registered project containing DIR."
+    ;; Projectile passes the true name of DIR, even for symlinked bookmarks.
+    (let ((path (file-name-as-directory (expand-file-name dir)))
+          best)
+      (dolist (project (projectile-known-projects) best)
+        (when (equal (file-remote-p path) (file-remote-p project))
+          (let ((root (file-name-as-directory (file-truename project))))
+            (when (and (string-prefix-p root path)
+                       (> (length root) (length best)))
+              (setq best root)))))))
+
   :custom
-  (projectile-track-known-projects-automatically nil)
+  ;; Visiting a file in a project should never register it.
+  (projectile-auto-track-known-projects nil)
+  ;; Never discover projects.
+  (projectile-auto-discover-projects nil)
+  ;; Use the most specific registered root and ignore project markers.
+  (projectile-project-root-functions '(alc-projectile-known-root))
+  ;; Outside a project, signal an error instead of prompting for one.
+  (projectile-require-project-root t)
   :init
   (keymap-set global-map "C-c p" 'projectile-command-map)
   :config

@@ -15,9 +15,10 @@
   (load (expand-file-name "early-init.el" alc-test-root) nil nil)
   (load (expand-file-name "init.el" alc-test-root) nil nil))
 
-;; Activate deferred configuration before asserting Org-specific behavior.
+;; Activate deferred configuration before testing package integrations.
 (require 'org)
 (require 'org-agenda)
+(require 'projectile)
 
 (defmacro alc-test-with-org-buffer (contents &rest body)
   "Evaluate BODY in a temporary Org buffer containing CONTENTS.
@@ -91,6 +92,36 @@ Org structure without creating deferred log-note prompts."
         (insert "A page without a title.\n"))
       (expect (alc-org-project-pages--title file)
               :to-equal (file-name-base file)))))
+
+(describe "alc-projectile-known-root"
+  (before-each
+    (spy-on 'projectile-known-projects :and-return-value
+            '("~/work/app/" "~/work/" "~/work/app/lib/")))
+
+  (it "selects the longest registered directory prefix"
+    (expect (alc-projectile-known-root (expand-file-name "~/work/app/src"))
+            :to-equal (expand-file-name "~/work/app/")))
+
+  (it "recognizes the project directory itself without a trailing slash"
+    (expect (alc-projectile-known-root "~/work") :to-equal (expand-file-name "~/work/")))
+
+  (it "ignores similarly named directories"
+    (expect (alc-projectile-known-root "~/workshop/") :to-be nil)))
+
+(describe "resolving a symlinked Projectile project"
+  (it "recognizes the registered symlink by its target"
+    (let* ((dir (make-temp-file "alc-project-" t))
+           (target (expand-file-name "target" dir))
+           (link (expand-file-name "link" dir))
+           (projectile-known-projects (list (file-name-as-directory link)))
+           (projectile-project-root-cache (make-hash-table :test 'equal)))
+      (unwind-protect
+          (progn
+            (make-directory target)
+            (make-symbolic-link target link)
+            (expect (projectile-project-p (car projectile-known-projects))
+                    :to-equal (file-name-as-directory (file-truename target))))
+        (delete-directory dir t)))))
 
 (describe "the Org agenda dispatcher"
   (it "opens each view with its assigned dispatcher key"
