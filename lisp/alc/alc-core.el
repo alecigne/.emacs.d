@@ -92,22 +92,6 @@ Original idea from https://redd.it/rg9ojl."
 (setq inhibit-startup-screen t
       initial-scratch-message nil)
 
-(use-package dashboard
-  ;; An extensible emacs startup screen showing you what's most important.
-  ;; https://github.com/emacs-dashboard/emacs-dashboard
-  :ensure t
-  :demand t
-  :custom
-  (dashboard-items '((recents  . 5)
-                     (projects . 5)))
-  (dashboard-center-content t)
-  (dashboard-set-heading-icons t)
-  (dashboard-set-file-icons t)
-  (dashboard-page-separator "\n\f\n")
-  (dashboard-set-navigator t)
-  :config
-  (dashboard-setup-startup-hook))
-
 ;; * Frames, buffers, windows & files
 
 (window-divider-mode)
