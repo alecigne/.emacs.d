@@ -1,11 +1,29 @@
 export SWANEMACS_ROOT := justfile_directory()
+emacs := 'emacs -Q --batch --init-directory="$SWANEMACS_ROOT"'
+startup := emacs + ' --load "$SWANEMACS_ROOT/early-init.el" --load "$SWANEMACS_ROOT/init.el"'
 
-prepare:
-    emacs --batch \
-        --eval '(setq user-emacs-directory (file-name-as-directory (getenv "SWANEMACS_ROOT")))' \
-        --load "$SWANEMACS_ROOT/early-init.el" \
-        --load "$SWANEMACS_ROOT/init.el" \
+# Install the locked revisions and test them in a fresh process.
+prepare: _thaw test
+
+# Test the current checkouts, including any candidate updates.
+test:
+    {{ startup }} \
         --load buttercup \
         --eval '(setq default-directory (file-name-as-directory (getenv "SWANEMACS_ROOT")))' \
         --funcall buttercup-run-discover \
         -- "$SWANEMACS_ROOT/test"
+
+# Pull candidate revisions without changing the lockfile.
+update:
+    {{ startup }} --funcall straight-pull-all
+
+# Record the current revisions after testing them.
+freeze:
+    {{ startup }} --funcall straight-freeze-versions
+
+# Restart after thawing so straight rebuilds changed packages on startup.
+restore: _thaw
+    {{ startup }}
+
+_thaw:
+    {{ startup }} --funcall straight-thaw-versions

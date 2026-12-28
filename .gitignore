@@ -42,3 +42,8 @@
 .lsp-session-v1
 /projectile-frecency.eld
 /workspaces.eld
+
+/straight/*
+!/straight/versions/
+/straight/versions/*
+!/straight/versions/default.el

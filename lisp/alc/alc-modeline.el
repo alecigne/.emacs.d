@@ -118,7 +118,7 @@ static char *eye[] = {
      (powerline-render editing))))
 
 (use-package powerline
-  :ensure t
+  :straight t
   :demand t
   :config
   (set-face-attribute 'mode-line nil :background "#204a87" :foreground "#ffffff")

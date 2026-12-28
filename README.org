@@ -2,71 +2,60 @@
 #+author: Anthony Le Cigne
 #+options: num:nil
 
-This is my Emacs configuration. It is part of my [[https://github.com/alecigne/dotfiles][dotfiles]] as a Git
-submodule.
+SwanEmacs is my Emacs configuration. It is included in my [[https://github.com/alecigne/dotfiles][dotfiles]] as
+a Git submodule.
 
-It uses John Wiegley's [[https://github.com/jwiegley/use-package][use-package]] to make things:
+* Package management
 
-- Neatly organized :: Everything is grouped by package. I also use
-  [[https://github.com/jdtsmith/outli][outli]] to organize code by sections.
+SwanEmacs uses [[https://github.com/radian-software/straight.el][straight.el]] to install external packages from source. A
+recipe tells straight.el where to find a package and how to build
+it. For example, the [[https://github.com/melpa/melpa/blob/master/recipes/projectile][MELPA recipe for Projectile]] points straight.el to
+[[https://github.com/bbatsov/projectile][Projectile's Git repository]].
 
-- Readable :: =use-package= offers a large choice of expressive
-  keywords.
+The five recipe repositories, in search order, are =melpa=,
+=gnu-elpa-mirror=, =nongnu-elpa=, =el-get= and =emacsmirror-mirror=.
+The recipes for Org and org-contrib come with straight.el itself.
 
-- Self-installable :: All Emacs packages are downloaded automatically
-  when I first start Emacs on a new environment.
+The [[file:straight/versions/default.el][lockfile]] pins the Git revisions of straight.el, the recipe
+repositories above, and all external packages, including their
+dependencies.
 
-  Thanks to =use-package='s =:vc= keyword, packages can even be
-  fetched directly from source.
+SwanEmacs uses [[https://github.com/jwiegley/use-package][use-package]] to group each package's settings, hooks and
+key bindings in one declaration. Packages load on demand by
+default. For external packages, =:straight t= requests a recipe
+lookup. A declaration can also supply its own recipe.
 
 * Structure
 
-- [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Early-Init-File.html][early-init.el]] is loaded. It contains a few specific customizations
-  that can take effect before the normal init process begins.
+[[file:early-init.el][early-init.el]] disables automatic package activation and sets up the
+initial frame. [[file:init.el][init.el]] bootstraps straight.el and loads four modules
+from =lisp/alc/=.
 
-- =init.el= loads [[http://wikemacs.org/wiki/Package.el][package.el]], add a few tweaks to =use-package= and
-  then loads my personal config files located in =./lisp/alc/=:
+- [[file:lisp/alc/alc-core.el][alc-core.el]] configures the editor, workspaces, completion and the
+  [[file:lisp/alc/alc-modeline.el][mode line]].
 
-  + =alc-core.el= -- the core configuration, shared across all
-    workflows.
-  + =alc-tools.el= -- domain-specific tools and integrations.
-  + =alc-org.el= -- my [[https://orgmode.org/][Org-mode]] config, which itself loads
-    =alc-org-agenda.el= for agenda blocks and views.
-  + =alc-experimental.el= -- experimental and in-progress
-    configuration.
+- [[file:lisp/alc/alc-tools.el][alc-tools.el]] configures tools and major modes for specific tasks.
 
-* Preparing and testing
+- [[file:lisp/alc/alc-org.el][alc-org.el]] configures Org extensions and loads the [[file:lisp/alc/alc-org-main.el][main Org settings]],
+  including the [[file:lisp/alc/alc-org-agenda.el][agenda views]].
 
-A complete configuration can be run along with its [[https://github.com/jorgenschaefer/emacs-buttercup][Buttercup]] test
-suite (because why not) with:
+- [[file:lisp/alc/alc-experimental.el][alc-experimental.el]] contains work in progress.
 
-#+begin_src sh
-  just prepare
-#+end_src
+* Justfile
 
-This starts Emacs in batch mode, loads =early-init.el= and the
-complete =init.el=, and then runs the tests. Because it exercises the
-real configuration, the command also installs any missing ELPA
-packages and fetches missing =:vc= dependencies. A first run may
-therefore require network access and take longer; subsequent runs
-reuse the installed packages.
+The [[file:Justfile][Justfile]] runs Emacs in batch mode with the checkout as
+=user-emacs-directory=. The config was tested with GNU Emacs 30.2; it
+requires Git, =find= and [[https://github.com/casey/just][just]].
 
-This is why the Just recipe isn't called =test= but =prepare=.
+|----------------+-----------------------------------------------------------|
+| Command        | Effect                                                    |
+|----------------+-----------------------------------------------------------|
+| =just prepare= | Install the locked revisions and run the [[file:test/][Buttercup tests]]. |
+| =just test=    | Run the tests against the current installation.           |
+| =just update=  | Pull new revisions without changing the lockfile.         |
+| =just freeze=  | Write the current revisions to the lockfile.              |
+| =just restore= | Restore the locked revisions and rebuild as needed.       |
+|----------------+-----------------------------------------------------------|
 
-* Local configuration
-
-I usually add a short configuration (=alc-local.el= -- not included on
-any public branch) on each machine for local customizations. For
-example, the =org-agenda-files= variable will mix different Org
-projects that depend on the machine I am working on. This way, I can
-separate Org projects at the file level but still mix tasks and events
-in the agenda to get a clear picture of my day. I then filter
-everything by context to avoid distraction.
-
-* About literate Emacs configurations
-
-I am not a fan of literate Emacs configurations (yeah, I hate
-them). This one used to be such a "literate config" based on a network
-of [[https://www.orgmode.org/][Org file]], but I switched for the sake of simplicity. [[https://github.com/alecigne/.emacs.d/tree/faa6d3727074f9fce746fb9653a9b4242eedce6e][Browse the
-last commit]] of that Org config if you're interested, or check the
-+way too+ numerous literate configs out there.
+After =just update=, use =just test= to check the new revisions.
+Running =just prepare= would restore the locked versions first.

@@ -24,7 +24,7 @@
   ;; Anaphoric expressions for Emacs Lisp, providing implicit temporary
   ;; variables.
   ;; https://github.com/rolandwalker/anaphora
-  :ensure t
+  :straight t
   :after emacs-lisp-mode
   :config
   ;; Fontify `it' and `self'
@@ -34,7 +34,7 @@
   ;; A Collection of Ridiculously Useful eXtensions for Emacs. crux bundles many
   ;; useful interactive commands to enhance your overall Emacs experience.
   ;; https://github.com/bbatsov/crux
-  :ensure t
+  :straight t
   :commands (;; Buffers
 	     crux-delete-file-and-buffer
 	     crux-switch-to-previous-buffer
@@ -58,7 +58,7 @@ Original idea from https://redd.it/rg9ojl."
   ;; A megapack of themes for GNU Emacs, from the Doom Emacs configuration
   ;; framework.
   ;; https://github.com/doomemacs/themes
-  :ensure t
+  :straight t
   :demand t
   :config
   (load-theme 'doom-dark+ t)
@@ -178,7 +178,7 @@ Original idea from https://redd.it/rg9ojl."
   ;; Popup Window Manager for Emacs which makes you free from the hell
   ;; of annoying buffers.
   ;; https://github.com/emacsorphanage/popwin
-  :ensure t
+  :straight t
   :defer 1
   :config (popwin-mode 1))
 
@@ -187,7 +187,7 @@ Original idea from https://redd.it/rg9ojl."
   ;; "perspectives") in Emacs, similar to multiple desktops in window managers
   ;; like Awesome and XMonad, and Spaces on the Mac.
   ;; https://github.com/nex3/perspective-el
-  :ensure t
+  :straight t
   :bind (("C-x k" . persp-kill-buffer*)
          ("C-<tab>" . persp-next)
          ("C-S-<tab>" . persp-prev))
@@ -242,14 +242,14 @@ Original idea from https://redd.it/rg9ojl."
 (use-package hide-mode-line
   ;; An Emacs plugin that hides (or masks) the current buffer's mode-line.
   ;; https://github.com/hlissner/emacs-hide-mode-line
-  :ensure t)
+  :straight t)
 
 ;; * Minibuffer
 
 (use-package marginalia
   ;; Rich annotations in the minibuffer
   ;; https://github.com/minad/vertico
-  :ensure t
+  :straight t
   :after vertico
   :init
   (marginalia-mode))
@@ -294,7 +294,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package move-text
   ;; Move current line or region up or down.
   ;; https://github.com/emacsfodder/move-text
-  :ensure t
+  :straight t
   :bind
   (([(meta shift up)] . move-text-up)
    ([(meta shift down)] . move-text-down)))
@@ -303,7 +303,7 @@ Original idea from https://redd.it/rg9ojl."
   ;; This Emacs library provides a global mode which displays ugly form feed
   ;; characters as tidy horizontal rules.
   ;; https://github.com/purcell/page-break-lines
-  :ensure t
+  :straight t
   :delight
   :hook (dashboard-mode . page-break-lines-mode))
 
@@ -326,7 +326,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package outli
   ;; Simple comment-based outline folding for Emacs.
   ;; https://github.com/jdtsmith/outli
-  :ensure t
+  :straight t
   :hook ((prog-mode text-mode) . outli-mode)
   :delight outli-mode
   :config
@@ -343,7 +343,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package expand-region
   ;; Emacs extension to increase selected region by semantic units.
   ;; https://github.com/magnars/expand-region.el
-  :ensure t
+  :straight t
   :bind ("C-=" . er/expand-region))
 
 ;; ** Undo/Redo
@@ -351,7 +351,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package undo-tree
   ;; Treat undo history as a tree.
   ;; https://gitlab.com/tsc25/undo-tree
-  :ensure t
+  :straight t
   :defer 5
   :delight
   :init
@@ -364,14 +364,14 @@ Original idea from https://redd.it/rg9ojl."
 (use-package orderless
   ;; Emacs completion style that matches multiple regexps in any order.
   ;; https://github.com/oantolin/orderless
-  :ensure t
+  :straight t
   :custom (completion-styles '(orderless basic)))
 
 (use-package vertico
   ;; Vertico provides a performant and minimalistic vertical completion UI based
   ;; on the default completion system.
   ;; https://github.com/minad/vertico
-  :ensure t
+  :straight t
   :init
   (setq vertico-cycle t
         vertico-count 20)
@@ -380,7 +380,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package corfu
   ;; Corfu enhances in-buffer completion with a small completion popup.
   ;; https://github.com/minad/corfu
-  :ensure t
+  :straight t
   :custom
   (corfu-cycle t)
   (corfu-auto t)
@@ -393,7 +393,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package kind-icon
   ;; Icons for Corfu.
   ;; https://github.com/jdtsmith/kind-icon
-  :ensure t
+  :straight t
   :after corfu
   :init
   (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter))
@@ -401,12 +401,12 @@ Original idea from https://redd.it/rg9ojl."
 (use-package cape
   ;; Completion At Point Extensions.
   ;; https://github.com/minad/cape
-  :ensure t)
+  :straight t)
 
 (use-package yasnippet
   ;; A template system for Emacs.
   ;; https://github.com/joaotavora/yasnippet
-  :ensure t
+  :straight t
   :delight yas-minor-mode
   :commands (yas-expand yas-minor-mode)
   :bind (("C-c y" . yas-expand))
@@ -416,13 +416,13 @@ Original idea from https://redd.it/rg9ojl."
 (use-package yasnippet-snippets
   ;; A collection of yasnippet snippets for many languages.
   ;; https://github.com/AndreaCrotti/yasnippet-snippets
-  :ensure t
+  :straight t
   :after yasnippet)
 
 (use-package consult-yasnippet
   ;; Implements a consulting-read interface for yasnippet.
   ;; https://github.com/mohkale/consult-yasnippet
-  :ensure t
+  :straight t
   :after yasnippet)
 
 ;; * Navigation
@@ -440,7 +440,7 @@ Original idea from https://redd.it/rg9ojl."
   ;; Consult provides practical commands based on the Emacs completion
   ;; function completing-read.
   ;; https://github.com/minad/consult
-  :ensure t
+  :straight t
   :commands consult-buffer
   :bind
   (;; C-x
@@ -482,7 +482,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package consult-flycheck
   ;; Consult integration for Flycheck.
   ;; https://github.com/minad/consult-flycheck
-  :ensure t
+  :straight t
   :after (flycheck consult)
   :bind (("M-g f" . consult-flycheck)))
 
@@ -491,7 +491,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package treemacs
   ;; Treemacs is a file and project explorer.
   ;; https://github.com/Alexander-Miller/treemacs
-  :ensure t
+  :straight t
   :custom
   (treemacs-user-mode-line-format '(" Treemacs"))
   :config
@@ -500,7 +500,7 @@ Original idea from https://redd.it/rg9ojl."
   (:map global-map ("C-x t t"   . treemacs)))
 
 (use-package treemacs-perspective
-  :ensure t
+  :straight t
   :after (treemacs perspective)
   :demand t
   :config
@@ -517,7 +517,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package embark
   ;; Emacs Mini-Buffer Actions Rooted in Keymaps.
   ;; https://github.com/oantolin/embark
-  :ensure t
+  :straight t
   :bind
   (("C-;" . embark-act)
    ("C-:" . embark-dwim)
@@ -530,7 +530,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package embark-consult
   ;; Consult integration for Embark.
   ;; https://github.com/oantolin/embark/blob/master/embark-consult.el
-  :ensure t
+  :straight t
   :after (embark consult))
 
 ;; * Privacy
@@ -540,7 +540,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package password-store
   ;; Password store (pass) support.
   ;; https://www.passwordstore.org/
-  :ensure t)
+  :straight t)
 
 (use-package auth-source
   ;; Authentication sources for Emacs.
@@ -589,7 +589,7 @@ Original idea from https://redd.it/rg9ojl."
 (use-package esup
   ;; Emacs Start Up Profiler
   ;; https://github.com/jschaf/esup
-  :ensure t)
+  :straight t)
 
 ;; * Wrapping up
 

@@ -20,6 +20,31 @@
 (require 'org-agenda)
 (require 'projectile)
 
+(describe "Package origins"
+  (it "keeps the baseline ELPA directory off load-path"
+    (let ((elpa (expand-file-name "elpa/" alc-test-root)))
+      (dolist (dir load-path)
+        (when dir
+          (expect (file-in-directory-p dir elpa) :to-be nil)
+          (expect (file-equal-p dir elpa) :to-be nil)))))
+
+  (it "finds and loads external Org, Buttercup and the Git recipes from straight"
+    (dolist (feature (append '(org buttercup dired+ xkcd-geohashing)
+                             (unless (eq system-type 'windows-nt) '(somafm))))
+      (let* ((name (symbol-name feature))
+             (library (locate-library name))
+             (build (expand-file-name (concat "straight/build/" name "/")
+                                      alc-test-root)))
+        (expect library :not :to-be nil)
+        (expect (file-equal-p build (file-name-directory library)) :to-be t)
+        (require feature)
+        (let ((loaded (car (cl-find-if
+                            (lambda (entry)
+                              (member (cons 'provide feature) (cdr entry)))
+                            load-history))))
+          (expect loaded :not :to-be nil)
+          (expect (file-equal-p loaded library) :to-be t))))))
+
 (defmacro alc-test-with-org-buffer (contents &rest body)
   "Evaluate BODY in a temporary Org buffer containing CONTENTS.
 

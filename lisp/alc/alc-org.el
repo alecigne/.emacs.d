@@ -16,8 +16,7 @@
 (use-package org
   ;; Outline-based notes management and organizer.
   ;; https://orgmode.org/
-  :ensure t
-  :pin gnu
+  :straight t
   :bind (("C-c l" . org-store-link)
          ("C-c a" . org-agenda)
          ("C-c b" . org-iswitchb)
@@ -41,7 +40,7 @@
   ;; Org-roam
   ;; https://github.com/org-roam/org-roam
   ;; https://www.orgroam.com/manual.html
-  :ensure t
+  :straight t
   :init
   (setq org-roam-v2-ack t)
   :bind (("C-c n f" . org-roam-node-find)
@@ -61,7 +60,7 @@
 (use-package org-roam-ui
   ;; A graphical frontend for exploring your org-roam Zettelkasten.
   ;; https://github.com/org-roam/org-roam-ui
-  :ensure t
+  :straight t
   :after org-roam
   :config
   (setq org-roam-ui-sync-theme t
@@ -74,7 +73,7 @@
   ;; consult.
   ;; https://github.com/jgru/consult-org-roam
   :after (consult org-roam)
-  :ensure t)
+  :straight t)
 
 ;; * Other Org-related packages
 
@@ -83,8 +82,7 @@
 (use-package org-contrib
   ;; Unmaintained add-ons for Org-mode.
   ;; https://elpa.nongnu.org/nongnu/org-contrib.html
-  :ensure t
-  :pin nongnu)
+  :straight t)
 
 ;; TODO useful?
 (with-eval-after-load 'org
@@ -138,19 +136,19 @@
 (use-package org-ql
   ;; This package provides a query language for Org files.
   ;; https://github.com/alphapapa/org-ql
-  :ensure t)
+  :straight t)
 
 (when (eq system-type 'gnu/linux)
   (use-package org-bullets
     ;; UTF-8 bullets for org-mode.
     ;; https://github.com/integral-dw/org-bullets
-    :ensure t
+    :straight t
     :hook (org-mode . (lambda () (org-bullets-mode 1)))))
 
 (use-package org-sticky-header
   ;; Show off-screen Org heading at top of window.
   ;; https://github.com/alphapapa/org-sticky-header
-  :ensure t
+  :straight t
   :disabled
   :config
   (setq org-sticky-header-full-path 'full))
@@ -160,14 +158,14 @@
   ;; the org files without exporting (useful primarily for readme files on
   ;; GitHub).
   ;; https://github.com/snosov1/toc-org
-  :ensure t
+  :straight t
   :hook (org-mode . toc-org-enable))
 
 ;; TODO Delete this package and use org-present only?
 (use-package org-tree-slide
   ;; A presentation tool for org-mode based on the visibility of outline trees.
   ;; https://github.com/takaxp/org-tree-slide
-  :ensure t
+  :straight t
   :custom
   (org-tree-slide-activate-message "Presentation started...")
   (org-tree-slide-deactivate-message "Presentation finished.")
@@ -191,7 +189,7 @@
 (use-package org-present
   ;; Ultra-minimalist presentation minor-mode for Emacs org-mode.
   ;; https://github.com/rlister/org-present
-  :ensure t
+  :straight t
   :config
 
   ;; The cursor can be hidden with (internal-show-cursor (selected-window) nil)
@@ -227,7 +225,7 @@
   ;; [2] https://github.com/jxq0/org-tidy
   :hook (org-mode . org-hide-drawers-mode)
   :bind (:map org-mode-map ("C-c h" . alc-org-hide-drawers-toggle))
-  :ensure t
+  :straight t
   :delight
   :config
   (setq org-hide-drawers-hide-top-level-properties-drawer nil)
@@ -250,7 +248,7 @@ With prefix argument ALL, toggle drawers in the entire buffer."
   ;; An Emacs package for running demonstrations, screencasts and presentations
   ;; from within Emacs.
   ;; https://github.com/howardabrams/demo-it
-  :ensure t)
+  :straight t)
 
 ;; ** Recurring appointments
 
@@ -269,7 +267,7 @@ automated transitions."
   ;; Edna provides an extensible means of specifying conditions which must be
   ;; fulfilled before a task can be completed and actions to take once it is.
   ;; https://savannah.nongnu.org/projects/org-edna-el/
-  :ensure t
+  :straight t
   :after org
   :demand t
   :delight
@@ -280,18 +278,18 @@ automated transitions."
   ;; Org-transclusion lets you insert a copy of text content via a file link or
   ;; ID link within an Org file.
   ;; https://github.com/nobiot/org-transclusion
-  :ensure t)
+  :straight t)
 
 (use-package orgit
   ;; Support for Org links to Magit buffers
   ;; https://github.com/magit/orgit
-  :ensure t
+  :straight t
   :after (magit org))
 
 (use-package ob-restclient
   ;; An org-mode extension to restclient.el
   ;; https://github.com/alf/ob-restclient.el
-  :ensure t
+  :straight t
   :after (org restclient))
 
 ;; * Wrapping up
