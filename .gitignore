@@ -1,6 +1,7 @@
 /.org-id-locations
 /abbrev_defs
 /custom.el
+/lisp/alc/alc-local.el
 /elpa
 /auto-save-list
 /server/*

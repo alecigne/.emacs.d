@@ -104,6 +104,7 @@
 (require 'alc-tools)
 (require 'alc-org)
 (require 'alc-experimental)
+(require 'alc-local nil t)
 (load custom-file 'noerror 'nomessage)
 
 ;; * Wrapping up
