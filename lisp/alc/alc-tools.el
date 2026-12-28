@@ -312,9 +312,15 @@ the date DATE."
 
 ;; *** Emacs Lisp
 
-(add-hook 'emacs-lisp-mode-hook 'display-fill-column-indicator-mode)
-(add-hook 'emacs-lisp-mode-hook (lambda ()
-                                  (setq-default fill-column 80)))
+(defun alc-emacs-lisp-line-width ()
+  "Prefer 80 columns and highlight anything beyond 100."
+  (setq-local fill-column 80
+              whitespace-line-column 100
+              whitespace-style '(face lines-tail))
+  (display-fill-column-indicator-mode 1)
+  (whitespace-mode 1))
+
+(add-hook 'emacs-lisp-mode-hook #'alc-emacs-lisp-line-width)
 
 (use-package buttercup
   ;; Behavior-Driven Emacs Lisp Testing
