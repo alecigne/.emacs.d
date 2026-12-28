@@ -35,7 +35,7 @@
   ;;
   ;; C-c p is bound as a real named Projectile prefix via keymap autoload.
   ;; `:bind-keymap' does not do that: it installs a lazy-loading wrapper first.
-  :ensure t
+  :straight t
   :preface
   (autoload 'projectile-command-map "projectile" nil nil 'keymap)
 
@@ -94,7 +94,7 @@
 (use-package ibuffer-projectile
   ;; Group buffers in ibuffer list by projectile project
   ;; https://github.com/purcell/ibuffer-projectile
-  :ensure t
+  :straight t
   :after projectile
   :init
   (add-hook 'ibuffer-hook
@@ -108,7 +108,7 @@
 (use-package hl-todo
   ;; Highlight todo keywords
   ;; https://github.com/tarsius/hl-todo
-  :ensure t
+  :straight t
   :hook (prog-mode yaml-mode)
   :config
   ;; Do not highlight TODO keywords that start with a double quote
@@ -118,7 +118,7 @@
 (use-package consult-todo
   ;; Search and jump hl-todo keywords in buffers with consult.
   ;; https://github.com/liuyinz/consult-todo
-  :ensure t
+  :straight t
   :after (hl-todo consult)
   :bind (("M-s t" . consult-todo)))
 
@@ -128,19 +128,19 @@
   ;; An interface to the version control system Git, implemented as an Emacs
   ;; package.
   ;; https://github.com/magit/magit
-  :ensure t
+  :straight t
   :delight magit-status-mode "magit"
   :bind (("C-c g" . magit-status)))
 
 (use-package git-modes
   ;; Emacs major modes for Git configuration files
   ;; https://github.com/magit/git-modes
-  :ensure t)
+  :straight t)
 
 (use-package git-gutter
   ;; Emacs port of GitGutter which is Sublime Text Plugin.
   ;; https://github.com/emacsorphanage/git-gutter
-  :ensure t
+  :straight t
   :hook prog-mode
   :init
   ;; No changes = no gutter
@@ -150,12 +150,12 @@
 (use-package git-timemachine
   ;; Step through historic versions of git controlled file.
   ;; https://gitlab.com/pidu/git-timemachine/
-  :ensure t)
+  :straight t)
 
 (use-package git-messenger
   ;; Popup last commit of current line.
   ;; https://github.com/emacsorphanage/git-messenger
-  :ensure t)
+  :straight t)
 
 ;; * Time
 
@@ -217,25 +217,22 @@ the date DATE."
   ;; This package is available on Emacs Wiki and mirrored on GitHub by the
   ;; Emacsmirror project.
   :after dired
-  :vc (dired+
-       :url "https://github.com/emacsmirror/dired-plus"
-       :main-file "dired+.el"
-       :branch "master"
-       :rev :newest)
+  :straight (:host github :repo "emacsmirror/dired-plus"
+             :inherit nil :branch "master" :files ("dired+.el"))
   :config
   (diredp-toggle-find-file-reuse-dir 1))
 
 (use-package all-the-icons-dired
   ;; Add dired support to all-the-icons.
   ;; https://github.com/wyuenho/all-the-icons-dired
-  :ensure t
+  :straight t
   :delight
   :hook (dired-mode . all-the-icons-dired-mode))
 
 (use-package dired-narrow
   ;; Live-narrowing of search results for dired.
   ;; https://github.com/Fuco1/dired-hacks/blob/master/dired-narrow.el
-  :ensure t
+  :straight t
   :after dired
   :bind (:map alc-dired-hacks-map
               ("n" . dired-narrow)
@@ -245,7 +242,7 @@ the date DATE."
 (use-package dired-collapse
   ;; Collapse unique nested paths in dired listing
   ;; https://github.com/Fuco1/dired-hacks/blob/master/dired-collapse.el
-  :ensure t
+  :straight t
   :after dired
   :hook (dired-mode . dired-collapse-mode))
 
@@ -254,7 +251,7 @@ the date DATE."
 (use-package rg
   ;; Emacs search tool based on ripgrep.
   ;; https://github.com/dajva/rg.el
-  :ensure t)
+  :straight t)
 
 ;; * Languages & Formats
 
@@ -267,19 +264,19 @@ the date DATE."
 (use-package rainbow-mode
   ;; Colorize color names in buffers.
   ;; https://elpa.gnu.org/packages/rainbow-mode.html
-  :ensure t
+  :straight t
   :delight
   :hook prog-mode)
 
 (use-package just-mode
   ;;  Emacs mode for justfiles.
   ;; https://github.com/leon-barrett/just-mode.el
-  :ensure t)
+  :straight t)
 
 (use-package flycheck
   ;; On the fly syntax checking for GNU Emacs.
   ;; https://github.com/flycheck/flycheck
-  :ensure t)
+  :straight t)
 
 ;; ** C
 
@@ -287,7 +284,7 @@ the date DATE."
   ;; clang-format support for Emacs.
   ;; https://github.com/llvm/llvm-project/blob/main/clang/tools/clang-format/clang-format.el
   :if (executable-find "clang-format")
-  :ensure t
+  :straight t
   :after cc-mode
   :bind (:map c-mode-base-map ("C-c f" . clang-format-buffer)))
 
@@ -296,7 +293,7 @@ the date DATE."
 (use-package paredit
   ;; Minor mode for editing parentheses.
   ;; http://mumble.net/~campbell/git/paredit.git/
-  :ensure t)
+  :straight t)
 
 (use-package outli
   ;; Outli specialization for Lisp -- see core config.
@@ -308,7 +305,7 @@ the date DATE."
   ;; Emacs rainbow delimiters mode.
   ;; https://github.com/Fanael/rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode)
-  :ensure t)
+  :straight t)
 
 ;; *** Emacs Lisp
 
@@ -325,14 +322,14 @@ the date DATE."
 (use-package buttercup
   ;; Behavior-Driven Emacs Lisp Testing
   ;; https://github.com/jorgenschaefer/emacs-buttercup
-  :ensure t)
+  :straight t)
 
 ;; *** Common Lisp
 
 (use-package sly
   ;; Sylvester the Cat's Common Lisp IDE.
   ;; https://github.com/joaotavora/sly
-  :ensure t
+  :straight t
   :config
   (setq sly-lisp-implementations '((roswell ("ros" "run"))
                                    (qlot ("qlot" "exec" "ros" "run")))
@@ -344,50 +341,50 @@ the date DATE."
 (use-package clojure-mode
   ;; Emacs support for the Clojure(Script) programming language.
   ;; https://github.com/clojure-emacs/clojure-mode
-  :ensure t)
+  :straight t)
 
 (use-package clojure-mode-extra-font-locking
   ;; Extra font-locking for Clojure mode
   ;; https://github.com/clojure-emacs/clojure-mode/blob/master/clojure-mode-extra-font-locking.el
-  :ensure t)
+  :straight t)
 
 (use-package cider
   ;; The Clojure Interactive Development Environment that Rocks for Emacs.
   ;; https://github.com/clojure-emacs/cider
-  :ensure t)
+  :straight t)
 
 (use-package clojure-snippets
   ;; Yasnippet's for Clojure
   ;; https://github.com/swannodette/clojure-snippets
-  :ensure t)
+  :straight t)
 
 ;; *** Racket
 
 (use-package racket-mode
   ;; Emacs major and minor modes for Racket.
   ;; https://github.com/greghendershott/racket-mode
-  :ensure t)
+  :straight t)
 
 ;; *** Fennel
 
 (use-package fennel-mode
   ;; Emacs support for the Fennel programming language.
   ;; https://git.sr.ht/~technomancy/fennel-mode
-  :ensure t)
+  :straight t)
 
 ;; ** Groovy
 
 (use-package groovy-mode
   ;; A groovy major mode, grails minor mode, and a groovy inferior mode.
   ;; https://github.com/Groovy-Emacs-Modes/groovy-emacs-modes
-  :ensure t)
+  :straight t)
 
 ;; ** Lua
 
 (use-package lua-mode
   ;; Emacs major mode for editing Lua.
   ;; https://github.com/immerrr/lua-mode
-  :ensure t)
+  :straight t)
 
 ;; ** JavaScript
 
@@ -398,14 +395,14 @@ the date DATE."
 (use-package tagedit
   ;; A collection of paredit-like functions for editing in html-mode.
   ;; https://github.com/magnars/tagedit
-  :ensure t)
+  :straight t)
 
 ;; ** Markdown
 
 (use-package markdown-mode
   ;; Emacs Markdown Mode.
   ;; https://github.com/jrblevin/markdown-mode
-  :ensure t
+  :straight t
   :commands (markdown-mode gfm-mode)
   :mode (("README\\.md\\'" . gfm-mode)
          ("\\.md\\'" . markdown-mode)
@@ -418,7 +415,7 @@ the date DATE."
   ;; The emacs major mode for editing files in the YAML data serialization
   ;; format.
   ;; https://github.com/yoshiki/yaml-mode
-  :ensure t
+  :straight t
   :mode ("\\.ya?ml\\'" . yaml-mode))
 
 ;; ** PlantUML
@@ -426,7 +423,7 @@ the date DATE."
 (use-package plantuml-mode
   ;; A major mode for editing PlantUML sources in Emacs.
   ;; https://github.com/skuro/plantuml-mode
-  :ensure t
+  :straight t
   :init
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
   (setq org-plantuml-jar-path (expand-file-name "bin/plantuml.jar"
@@ -435,7 +432,7 @@ the date DATE."
 ;; ** BASIC
 
 (use-package basic-mode
-  :ensure t
+  :straight t
   :mode ("\\.bas\\'" . basic-qb45-mode)
   :custom
   (basic-indent-offset 2)
@@ -448,23 +445,23 @@ the date DATE."
 (use-package restclient
   ;; HTTP REST client tool for Emacs.
   ;; https://github.com/pashky/restclient.el
-  :ensure t
+  :straight t
   :mode (("\\.http\\'" . restclient-mode))
+  :hook (restclient-mode . alc-init-restclient)
   :init
-  (when (and (package-installed-p 'cape)
-             (package-installed-p 'company-restclient))
-    (defun alc-init-restclient ()
-      "Init the restclient package by adding the adequate completion function."
-      (let ((capf (cape-company-to-capf #'company-restclient)))
-        (add-hook 'completion-at-point-functions capf)))
-    (add-hook 'restclient-mode-hook #'alc-init-restclient)))
+  (defun alc-init-restclient ()
+    "Enable completion in the current REST Client buffer when available."
+    (when (and (require 'cape nil t)
+               (require 'company-restclient nil t))
+      (add-hook 'completion-at-point-functions
+                (cape-company-to-capf #'company-restclient) nil t))))
 
 (use-package company-restclient
   ;; Company-mode completion back-end for restclient-mode.
   ;; https://github.com/iquiw/company-restclient
   ;; The package is plugged into the completion functions through
   ;; cape-company-to-capf to be used by corfu.
-  :ensure t
+  :straight t
   :after restclient)
 
 ;; * Communication
@@ -480,19 +477,19 @@ the date DATE."
 (use-package google-this
   ;; A set of emacs functions and bindings to google under point.
   ;; https://github.com/Malabarba/emacs-google-this
-  :ensure t
+  :straight t
   :bind-keymap ("C-x g" . google-this-mode-submap))
 
 (use-package wttrin
   ;; Emacs frontend for weather web service wttr.in
   ;; https://github.com/cjennings/emacs-wttrin
-  :ensure t
+  :straight t
   :commands (wttrin))
 
 (use-package elfeed
   ;; An Emacs web feeds client.
   ;; https://github.com/skeeto/elfeed
-  :ensure t
+  :straight t
   :commands elfeed
   :bind (("C-x w" . elfeed)
          :map elfeed-search-mode-map
@@ -514,16 +511,11 @@ the date DATE."
 (use-package somafm
   ;; A simple somafm interface in emacs.
   ;; https://github.com/alecigne/somafm.el
-  :ensure t
   :if (not (eq system-type 'windows-nt))
   :commands (somafm somafm-by-completion)
-  ;; I use my own fork since I once contributed to this package. Also an
-  ;; illustration of the :vc keyword :)
-  :vc (somafm
-       :url "https://github.com/alecigne/somafm.el"
-       :main-file "somafm.el"
-       :branch "dev"
-       :rev :newest))
+  ;; Use my fork of somafm.
+  :straight (:host github :repo "alecigne/somafm.el"
+             :inherit nil :branch "dev" :files ("somafm.el")))
 
 ;; * Writing
 
@@ -533,7 +525,7 @@ the date DATE."
   ;; An emacs minor-mode for keeping paragraphs filled (in both comments and
   ;; prose).
   ;; https://github.com/davidshepherd7/aggressive-fill-paragraph-mode
-  :ensure t)
+  :straight t)
 
 (defun alc-unfill-region (beg end)
   "Unfill the region, joining text paragraphs into a single
@@ -552,12 +544,12 @@ logical line. This is useful, e.g., for use with
 (use-package visual-fill-column
   ;; Emacs mode for wrapping visual-line-mode buffers at fill-column.
   ;; https://codeberg.org/joostkremers/visual-fill-column
-  :ensure t)
+  :straight t)
 
 (use-package writeroom-mode
   ;; Writeroom-mode: distraction-free writing for Emacs.
   ;; https://github.com/joostkremers/writeroom-mode
-  :ensure t
+  :straight t
   :bind ("H-<f10>" . writeroom-mode)
   :config
   (setq writeroom-restore-window-config t
@@ -568,7 +560,7 @@ logical line. This is useful, e.g., for use with
 (use-package gptel
   ;; A simple LLM client for Emacs.
   ;; https://github.com/karthink/gptel
-  :ensure t)
+  :straight t)
 
 ;; * Extras
 
@@ -577,14 +569,14 @@ logical line. This is useful, e.g., for use with
 (use-package multiple-cursors
   ;; Multiple cursors for Emacs.
   ;; https://github.com/magnars/multiple-cursors.el
-  :ensure t
+  :straight t
   :bind (("<M-S-mouse-1>" . 'mc/add-cursor-on-click)))
 
 (use-package default-text-scale
   ;; Easily adjust the font size in all Emacs frames.
   ;; https://github.com/purcell/default-text-scale
   :defer 5
-  :ensure t
+  :straight t
   :config
   (default-text-scale-mode 1))
 
@@ -599,7 +591,7 @@ logical line. This is useful, e.g., for use with
 (use-package right-click-context
   ;; Emacs Right Click Context menu.
   ;; https://github.com/zonuexe/right-click-context
-  :ensure t
+  :straight t
   :defer 10
   :delight
   :config
@@ -608,12 +600,12 @@ logical line. This is useful, e.g., for use with
 (use-package lorem-ipsum
   ;; Add lorem ipsum filler text to Emacs.
   ;; https://github.com/jschaf/emacs-lorem-ipsum
-  :ensure t)
+  :straight t)
 
 (use-package ledger-mode
   ;; Emacs Lisp files for interacting with the C++Ledger accounting system.
   ;; https://github.com/ledger/ledger-mode
-  :ensure t
+  :straight t
   :config
   (setq ledger-default-date-format ledger-iso-date-format))
 
@@ -623,34 +615,31 @@ logical line. This is useful, e.g., for use with
   ;; A utility package to collect various Icon Fonts and propertize them within
   ;; Emacs.
   ;; https://github.com/domtronn/all-the-icons.el
-  :ensure t)
+  :straight t)
 
 (use-package emojify
   ;; Display emojis in Emacs.
   ;; https://github.com/iqbalansari/emacs-emojify
-  :ensure t)
+  :straight t)
 
 ;; ** Fun and games
 
 (use-package fireplace
   ;; A cozy fireplace for Emacs.
   ;; https://github.com/johanvts/emacs-fireplace
-  :ensure t)
+  :straight t)
 
 (use-package snow
   ;; Let it snow in Emacs!
   ;; https://github.com/alphapapa/snow.el
-  :ensure t)
+  :straight t)
 
 (use-package xkcd-geohashing
   ;; An implementation of XKCD's geohashing algorithm for Emacs.
   ;; https://github.com/alecigne/xkcd-geohashing.el
-  :ensure t
-  :vc (xkcd-geohashing
-       :url "https://github.com/alecigne/xkcd-geohashing.el"
-       :main-file "xkcd-geohashing.el"
-       :branch "master"
-       :rev "v0.1.0"))
+  ;; The lockfile pins the commit tagged v0.1.0.
+  :straight (:host github :repo "alecigne/xkcd-geohashing.el"
+             :inherit nil :branch "master" :files ("xkcd-geohashing.el")))
 
 ;; * Wrapping up
 

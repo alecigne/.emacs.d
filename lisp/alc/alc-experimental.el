@@ -17,7 +17,7 @@
 ;; * Avy
 
 (use-package avy
-  :ensure t
+  :straight t
   :bind (("M-j" . avy-goto-char-timer)
          ;; ("C-:"   . avy-goto-char)
          ;; ("C-,"   . avy-goto-char-2)
@@ -42,7 +42,7 @@
           (?z . avy-action-zap-to-char))))
 
 (use-package ace-window
-  :ensure t
+  :straight t
   :bind (("M-o" . ace-window))
   :custom
   (aw-keys '(?q ?s ?d ?f ?g ?h ?j ?k ?l ?m))
@@ -57,7 +57,7 @@
 (use-package pulsar
   ;; Emacs package to pulse the current line after running select functions.
   ;; https://github.com/protesilaos/pulsar
-  :ensure t
+  :straight t
   :disabled t
   :init
   (pulsar-global-mode 1)
@@ -82,7 +82,7 @@
 (use-package consult-projectile
   ;; A package to incorporate projectile into consult.
   ;; https://gitlab.com/OlMon/consult-projectile
-  :ensure t)
+  :straight t)
 
 ;; * org-roam-latte
 
@@ -91,19 +91,19 @@
   ;; references to existing
   ;; https://github.com/yad-tahir/org-roam-latte
   :after org-roam
-  :ensure t)
+  :straight t)
 
 ;; * jinja2-mode
 
 (use-package jinja2-mode
   ;; Jinja2 mode for Emacs.
   ;; https://github.com/paradoxxxzero/jinja2-mode
-  :ensure t)
+  :straight t)
 
 ;; * Denote
 
 (use-package denote
-  :ensure t
+  :straight t
   :hook (dired-mode . denote-dired-mode)
   :bind
   (:prefix-map denote-prefix-map
@@ -119,7 +119,7 @@
   (denote-rename-buffer-mode 1))
 
 (use-package consult-denote
-  :ensure t
+  :straight t
   :after denote consult
   :bind
   (("C-c o f" . consult-denote-find)

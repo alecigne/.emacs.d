@@ -87,7 +87,7 @@
 (use-package ox-jira
   ;; Org-mode export backend for JIRA markup
   ;; https://github.com/stig/ox-jira.el
-  :ensure t
+  :straight t
   :after org)
 
 (defun alc-work-jira-insert-jira-link (issue-id)
