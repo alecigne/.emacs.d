@@ -1,6 +1,7 @@
 export SWANEMACS_ROOT := justfile_directory()
 emacs := 'emacs -Q --batch --init-directory="$SWANEMACS_ROOT"'
 startup := emacs + ' --load "$SWANEMACS_ROOT/early-init.el" --load "$SWANEMACS_ROOT/init.el"'
+review := startup + ' --load "$SWANEMACS_ROOT/straight/review.el"'
 
 # Install the locked revisions and test them in a fresh process.
 prepare: _thaw test
@@ -13,7 +14,19 @@ test:
         --funcall buttercup-run-discover \
         -- "$SWANEMACS_ROOT/test"
 
-# Pull candidate revisions without changing the lockfile.
+# Preview updates using the last fetched Git refs.
+pending:
+    {{ review }} --funcall alc-review-pending
+
+# Fetch updates and write straight-updates.diff without merging.
+fetch:
+    {{ review }} --funcall alc-review-fetch
+
+# Merge the reviewed updates without fetching again.
+merge:
+    {{ review }} --funcall alc-review-merge
+
+# Pull candidate revisions directly, skipping review.
 update:
     {{ startup }} --funcall straight-pull-all
 

@@ -52,10 +52,19 @@ requires Git, =find= and [[https://github.com/casey/just][just]].
 |----------------+-----------------------------------------------------------|
 | =just prepare= | Install the locked revisions and run the [[file:test/][Buttercup tests]]. |
 | =just test=    | Run the tests against the current installation.           |
-| =just update=  | Pull new revisions without changing the lockfile.         |
+| =just pending= | Preview updates using the last fetched Git refs.          |
+| =just fetch=   | Fetch updates and write =straight-updates.diff=.          |
+| =just merge=   | Check the preview and merge without fetching again.       |
+| =just update=  | Pull new revisions directly, skipping review.             |
 | =just freeze=  | Write the current revisions to the lockfile.              |
 | =just restore= | Restore the locked revisions and rebuild as needed.       |
 |----------------+-----------------------------------------------------------|
 
-After =just update=, use =just test= to check the new revisions.
-Running =just prepare= would restore the locked versions first.
+Start with the locked revisions. Both =just fetch= and =just pending=
+replace =straight-updates.diff= in the repo root. Git ignores this file.
+Review its commit summaries and patches, then run =just merge=. The
+merge stops if the preview has changed. Only fast-forwards are supported.
+
+After =just merge= or =just update=, run =just test= and restart Emacs.
+If satisfied, run =just freeze= and commit the lockfile. Running
+=just prepare= would restore the locked versions first.

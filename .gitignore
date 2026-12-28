@@ -44,6 +44,8 @@
 /workspaces.eld
 
 /straight/*
+!/straight/review.el
 !/straight/versions/
 /straight/versions/*
 !/straight/versions/default.el
+/straight-updates.diff
