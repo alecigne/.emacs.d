@@ -16,7 +16,8 @@
 (use-package org
   ;; Outline-based notes management and organizer.
   ;; https://orgmode.org/
-  :straight t
+  ;; Follow maintenance updates on bugfix.  Main tracks the next Org release.
+  :straight (:branch "bugfix")
   :bind (("C-c l" . org-store-link)
          ("C-c a" . org-agenda)
          ("C-c b" . org-iswitchb)
