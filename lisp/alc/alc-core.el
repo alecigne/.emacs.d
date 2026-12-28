@@ -594,3 +594,5 @@ Original idea from https://redd.it/rg9ojl."
 ;; * Wrapping up
 
 (provide 'alc-core)
+
+;;; alc-core.el ends here

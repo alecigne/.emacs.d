@@ -173,3 +173,5 @@
 ;; * Wrapping up
 
 (provide 'alc-experimental)
+
+;;; alc-experimental.el ends here

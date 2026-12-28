@@ -1,5 +1,11 @@
 ;;; alc-work.el --- Work-related configuration
 
+;;; Commentary:
+
+;; Provide commands for working with Jira issues in Org and Org Roam.
+
+;;; Code:
+
 ;; * Utils
 
 (defmacro region-or-prompt (prompt)
@@ -125,3 +131,5 @@
 ;; * Wrapping up
 
 (provide 'alc-work)
+
+;;; alc-work.el ends here

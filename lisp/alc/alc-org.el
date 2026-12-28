@@ -297,3 +297,5 @@ automated transitions."
 ;; * Wrapping up
 
 (provide 'alc-org)
+
+;;; alc-org.el ends here

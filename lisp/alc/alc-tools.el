@@ -655,3 +655,5 @@ logical line. This is useful, e.g., for use with
 ;; * Wrapping up
 
 (provide 'alc-tools)
+
+;;; alc-tools.el ends here

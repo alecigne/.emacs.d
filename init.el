@@ -1,3 +1,12 @@
+;;; init.el --- Initialize SwanEmacs
+
+;;; Commentary:
+
+;; Set up package management and the load path, then load the
+;; SwanEmacs configuration modules.
+
+;;; Code:
+
 ;; * Packages-related configuration
 
 ;; ** packages.el
@@ -100,3 +109,5 @@
 ;; * Wrapping up
 
 (provide 'alc-init)
+
+;;; init.el ends here

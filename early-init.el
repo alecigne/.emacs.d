@@ -1,4 +1,11 @@
-;;; early-init.el --- Emacs 27+ pre-init -*- lexical-binding: t -*-
+;;; early-init.el --- Prepare Emacs for startup -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; Set up the initial frame and defer package initialization to init.el.
+;; Temporarily relax garbage collection and file name handling during startup.
+
+;;; Code:
 
 ;; Optimize some params during startup and reboot them afterwards
 (let ((default-gc-cons-threshold gc-cons-threshold)
@@ -27,3 +34,5 @@
 
 ;; Do not initialize packages automatically
 (setq package-enable-at-startup nil)
+
+;;; early-init.el ends here
