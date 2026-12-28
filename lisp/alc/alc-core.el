@@ -398,11 +398,6 @@ Original idea from https://redd.it/rg9ojl."
   :init
   (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter))
 
-(use-package cape
-  ;; Completion At Point Extensions.
-  ;; https://github.com/minad/cape
-  :straight t)
-
 (use-package yasnippet
   ;; A template system for Emacs.
   ;; https://github.com/joaotavora/yasnippet

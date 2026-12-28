@@ -446,23 +446,7 @@ the date DATE."
   ;; HTTP REST client tool for Emacs.
   ;; https://github.com/pashky/restclient.el
   :straight t
-  :mode (("\\.http\\'" . restclient-mode))
-  :hook (restclient-mode . alc-init-restclient)
-  :init
-  (defun alc-init-restclient ()
-    "Enable completion in the current REST Client buffer when available."
-    (when (and (require 'cape nil t)
-               (require 'company-restclient nil t))
-      (add-hook 'completion-at-point-functions
-                (cape-company-to-capf #'company-restclient) nil t))))
-
-(use-package company-restclient
-  ;; Company-mode completion back-end for restclient-mode.
-  ;; https://github.com/iquiw/company-restclient
-  ;; The package is plugged into the completion functions through
-  ;; cape-company-to-capf to be used by corfu.
-  :straight t
-  :after restclient)
+  :mode (("\\.http\\'" . restclient-mode)))
 
 ;; * Communication
 

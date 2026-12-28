@@ -57,17 +57,6 @@
                 (propertize "${tags:50}" 'face 'org-tag)))
   (org-roam-setup))
 
-(use-package org-roam-ui
-  ;; A graphical frontend for exploring your org-roam Zettelkasten.
-  ;; https://github.com/org-roam/org-roam-ui
-  :straight t
-  :after org-roam
-  :config
-  (setq org-roam-ui-sync-theme t
-        org-roam-ui-follow t
-        org-roam-ui-update-on-save t
-        org-roam-ui-open-on-start t))
-
 (use-package consult-org-roam
   ;; A bunch of convenience functions for operating org-roam with the help of
   ;; consult.
