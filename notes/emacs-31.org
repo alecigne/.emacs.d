@@ -1,0 +1,142 @@
+#+title: Emacs 31 – SwanEmacs migration notes
+#+startup: overview
+#+options: num:nil
+
+These notes track the move from Emacs 30.2 to 31.1. The [[file:../README.org][README]]
+describes the current configuration. TODO entries are proposals to
+try. Record the result and the reason for keeping or dropping each
+change.
+
+* Compatibility
+
+** DONE Suppress missing lexical-binding cookie warnings
+
+Emacs 31 warns when loading Lisp files without a binding declaration.
+The system file =/etc/emacs/site-start.d/50autoconf.el= triggered the
+warning at every startup. Emacs queues these warnings during ordinary
+interactive startup, so [[file:../early-init.el][early-init.el]] can filter them before display.
+
+#+begin_src emacs-lisp
+  (add-to-list 'warning-suppress-log-types '(files missing-lexbind-cookie))
+#+end_src
+
+Confirmed on restart. This suppresses the warning for all files and
+leaves their binding behavior unchanged. Keep declaring the dialect
+explicitly in SwanEmacs files.
+
+** TODO Review Dired+ overrides
+
+Emacs 31 adds project-relative filenames to
+=dired-copy-filename-as-kill= with =M-1 w=. The Dired+ revision loaded
+by [[file:../lisp/alc/alc-tools.el][alc-tools.el]] redefines that command and treats a numeric argument
+as a file count.
+
+In a nested project directory, try =M-1 w= on a file and yank the
+result. Compare with =emacs -Q=. Use =C-h k w= to inspect the active
+definition. Check directory reuse and marked-file copying before
+deciding whether to keep Dired+.
+
+** Startup observations
+
+After the upgrade, Emacs populated a separate =eln-cache/31.1-…=
+directory. CPU usage settled as compilation slowed. If this recurs,
+check =*Native-compile-Log*= and look for newly written =.eln= files.
+Leftover =.eln.tmp= files alone do not establish that work is ongoing.
+
+The default =split-width-threshold= dropped from 160 to 150. Check
+this first if a familiar frame starts opening windows side by side.
+
+* Configuration improvements
+
+** TODO Adopt native tab-line filtering
+
+In [[file:../lisp/alc/alc-core.el][alc-core.el]], the wrapper around
+=tab-line-tabs-fixed-window-buffers= keeps only file buffers. Emacs 31
+checks the identity of that function before moving tabs, so the
+wrapper prevents reordering. Try replacing the declaration with the
+following on Emacs 31.
+
+#+begin_src emacs-lisp
+  (use-package tab-line
+    :hook (find-file . tab-line-mode)
+    :custom
+    (tab-line-tabs-window-buffers-filter-function
+     (lambda (buffers)
+       (seq-filter #'buffer-file-name buffers))))
+#+end_src
+
+Restart with the default =tab-line-tabs-function=. Visit several files
+in two windows, switch through a non-file buffer and check that each
+window keeps its own tabs. Try =M-x tab-line-move-tab-forward= and
+drag a tab. Retain the old filter on 30.2 if it remains supported.
+
+** TODO Try Ibuffer column titles
+
+Add =(ibuffer-use-header-line 'title)= under =:custom= in the Ibuffer
+declaration in [[file:../lisp/alc/alc-core.el][alc-core.el]]. Open Ibuffer with =C-c ù= and check the
+headings alongside the Projectile groups. Try the new =recency= column
+in =ibuffer-formats= if it helps locate recently used buffers.
+
+* Experiments
+
+** TODO Benchmark library lookup caching
+
+The straight.el build directories give SwanEmacs a long =load-path=.
+Try this in [[file:../early-init.el][early-init.el]] before the package bootstrap.
+
+#+begin_src emacs-lisp
+  (setq load-path-filter-function #'load-path-filter-cache-directory-files)
+#+end_src
+
+Wait for native compilation to settle. Compare median startup times
+over five fresh launches with and without caching, using the existing
+startup message. Also time the first invocation of a deferred command
+such as =magit-status= in the same repository. Check whether a newly
+built library can be located without restarting Emacs.
+
+** TODO Evaluate native completion improvements
+
+Compare the faster =flex= style with the current Orderless setup in
+[[file:../lisp/alc/alc-core.el][alc-core.el]]. Try =completion-pcm-leading-wildcard= with the
+=partial-completion= style for file names. Test abbreviated directory
+names, out-of-order words and remote paths. Keep Vertico and Corfu
+unchanged while comparing matching styles.
+
+* Longer-term considerations
+
+** TODO Compare project roots across Projectile and project.el
+
+[[file:../lisp/alc/alc-tools.el][Projectile]] uses known roots and switches Perspective workspaces.  [[file:../lisp/alc/alc-experimental.el][The
+Org project page commands]] use =project-current= and =project-files=.
+Compare their results in a nested repository, an unregistered checkout
+and two projects with the same basename. Check which buffers Consult
+and Ibuffer include before changing project discovery.
+
+** Elisp idioms to use when targeting Emacs 31
+
+- =(defvar-keymap alc-dired-hacks-map :prefix t)= can declare the
+  Dired prefix command and its map together.
+
+- =(interactive "R")= supplies two nil arguments when the region is
+  inactive. This suits commands that also operate on the current line.
+
+* New commands worth remembering
+
+|--------------------------+---------------+-------------------------------------|
+| Context                  | Keys          | Action                              |
+|--------------------------+---------------+-------------------------------------|
+| Query replacement prompt | =M-s t=       | Swap search and replacement strings |
+| Built-in project.el      | =C-x p C-x s= | Save buffers in the current project |
+| Dired                    | =@=           | Visit with elevated privileges      |
+| Visiting a file          | =C-x x @=     | Reopen with elevated privileges     |
+|--------------------------+---------------+-------------------------------------|
+
+Outside query replacement, SwanEmacs binds =M-s t= to =consult-todo=.
+Check local bindings with =C-h k= when a package overrides a command.
+
+* References
+
+- [[https://github.com/emacs-mirror/emacs/blob/emacs-31/etc/NEWS][GNU Emacs 31 release notes]]
+- [[https://github.com/emacs-mirror/emacs/blob/emacs-31/lisp/tab-line.el][Tab filtering and reordering]]
+- [[https://github.com/emacs-mirror/emacs/blob/emacs-31/lisp/emacs-lisp/warnings.el][Warning filtering and startup handling]]
+- [[file:../straight/versions/default.el][SwanEmacs package lockfile]]
