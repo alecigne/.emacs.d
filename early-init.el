@@ -7,6 +7,9 @@
 
 ;;; Code:
 
+;; A clean batch startup may not have loaded the warning options yet.
+(require 'warnings)
+
 ;; Emacs 31 delays interactive startup warnings, including those from site-start.
 (add-to-list 'warning-suppress-log-types '(files missing-lexbind-cookie))
 
