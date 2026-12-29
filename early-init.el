@@ -7,6 +7,9 @@
 
 ;;; Code:
 
+;; Emacs 31 delays interactive startup warnings, including those from site-start.
+(add-to-list 'warning-suppress-log-types '(files missing-lexbind-cookie))
+
 ;; Optimize some params during startup and reboot them afterwards
 (let ((default-gc-cons-threshold gc-cons-threshold)
       (default-file-name-handler-alist file-name-handler-alist)
