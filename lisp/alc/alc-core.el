@@ -248,7 +248,7 @@ Original idea from https://redd.it/rg9ojl."
 
 (use-package marginalia
   ;; Rich annotations in the minibuffer
-  ;; https://github.com/minad/vertico
+  ;; https://github.com/minad/marginalia
   :straight t
   :after vertico
   :init

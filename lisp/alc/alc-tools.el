@@ -117,7 +117,7 @@
 
 (use-package consult-todo
   ;; Search and jump hl-todo keywords in buffers with consult.
-  ;; https://github.com/liuyinz/consult-todo
+  ;; https://github.com/eki3z/consult-todo
   :straight t
   :after (hl-todo consult)
   :bind (("M-s t" . consult-todo)))
@@ -149,7 +149,7 @@
 
 (use-package git-timemachine
   ;; Step through historic versions of git controlled file.
-  ;; https://gitlab.com/pidu/git-timemachine/
+  ;; https://codeberg.org/pidu/git-timemachine
   :straight t)
 
 (use-package git-messenger
@@ -292,7 +292,7 @@ the date DATE."
 
 (use-package paredit
   ;; Minor mode for editing parentheses.
-  ;; http://mumble.net/~campbell/git/paredit.git/
+  ;; https://paredit.org/
   :straight t)
 
 (use-package outli
@@ -355,7 +355,7 @@ the date DATE."
 
 (use-package clojure-snippets
   ;; Yasnippet's for Clojure
-  ;; https://github.com/swannodette/clojure-snippets
+  ;; https://github.com/mpenet/clojure-snippets
   :straight t)
 
 ;; *** Racket
@@ -444,7 +444,7 @@ the date DATE."
 
 (use-package restclient
   ;; HTTP REST client tool for Emacs.
-  ;; https://github.com/pashky/restclient.el
+  ;; https://github.com/emacsorphanage/restclient
   :straight t
   :mode (("\\.http\\'" . restclient-mode)))
 
@@ -472,7 +472,7 @@ the date DATE."
 
 (use-package elfeed
   ;; An Emacs web feeds client.
-  ;; https://github.com/skeeto/elfeed
+  ;; https://github.com/emacs-elfeed/elfeed
   :straight t
   :commands elfeed
   :bind (("C-x w" . elfeed)

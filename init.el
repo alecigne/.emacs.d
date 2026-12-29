@@ -81,7 +81,7 @@
 (use-package use-package-chords
   ;; The :chords keyword allows you to define key-chord bindings for use-package
   ;; declarations in the same manner as the :bind keyword.
-  ;; https://github.com/jwiegley/use-package/blob/master/use-package-chords.el
+  ;; https://github.com/waymondo/use-package-chords
   :straight t
   :demand t
   :config (key-chord-mode 1))
