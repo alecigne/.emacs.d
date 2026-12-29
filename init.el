@@ -1,4 +1,4 @@
-;;; init.el --- Initialize SwanEmacs
+;;; init.el --- Initialize SwanEmacs  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
