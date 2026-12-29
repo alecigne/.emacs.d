@@ -71,6 +71,27 @@
 
 ;; * Hyperlinks
 
+(defvar alc-org-nas-dir "~/mnt/nas/"
+  "Root directory for nas: links.
+Override with `setq' in alc-local.el on machines with a different mount point.")
+
+(add-to-list 'org-link-abbrev-alist '("nas" . alc-org-expand-nas-link))
+
+(defun alc-org-expand-nas-link (path)
+  "Expand a NAS PATH into a file link."
+  (concat "file:" (file-name-as-directory alc-org-nas-dir) path))
+
+(defun alc-org-store-nas-link (&optional _interactive)
+  "Store a NAS link for a Dired entry under the NAS mount."
+  (when (derived-mode-p 'dired-mode)
+    (let ((file (dired-get-filename nil t))
+          (root (file-name-as-directory (expand-file-name alc-org-nas-dir))))
+      (when (and file (string-prefix-p root file))
+        (org-link-store-props :type "nas"
+                              :link (concat "nas:" (substring file (length root))))))))
+
+(org-link-set-parameters "nas" :store #'alc-org-store-nas-link)
+
 (add-to-list 'org-modules 'org-id)
 (setq org-id-link-to-org-use-id 'create-if-interactive
       org-link-file-path-type 'relative)
