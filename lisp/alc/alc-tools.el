@@ -130,7 +130,10 @@
   ;; https://github.com/magit/magit
   :straight t
   :delight magit-status-mode "magit"
-  :bind (("C-c g" . magit-status)))
+  :bind (("C-c g" . magit-status))
+  :config
+  ;; Kill Magit buffers instead of burying them on quit.
+  (setq magit-bury-buffer-function (lambda (_kill) (magit-mode-quit-window t))))
 
 (use-package git-modes
   ;; Emacs major modes for Git configuration files
