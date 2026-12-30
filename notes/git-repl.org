@@ -1,0 +1,599 @@
+#+title: Building a Git REPL in Emacs
+#+startup: overview
+#+options: num:nil
+#+property: header-args:emacs-lisp :tangle no :noweb yes :lexical yes :eval never
+
+I'm writing =notes/git-repl.org= in my Emacs configuration repository.
+I'd like to open a Git prompt beside it and type =status= or =log=
+without the =git= prefix. Let's build an Emacs command for this, one
+piece at a time. The results below come from running the examples
+in this very repository.
+
+* Working with Org Babel                                           :noexport:
+:PROPERTIES:
+:CREATED:  [2026-12-30 Wed 13:25]
+:END:
+
+Run =C-c C-v b= to refresh the results in order. You can decline
+the two =:eval query= prompts that open terminals. The blocks marked
+=:eval never-export= run here and save their results for export.
+Save the buffer, then use =C-c C-e h h= to export HTML.
+
+- The first example needs =git-repl= from git-extras. At the prompt,
+  try =status= and =log=. Press =q= to leave the pager, then =q RET=
+  to exit the REPL. Kill the demo buffer with =C-x k RET=.
+
+- To run individual blocks, use =C-c C-c=. Evaluate =git-root= before
+  the second terminal demo. For the header, run the status, parser
+  and formatter examples in order.
+
+- With the configuration loaded, run =M-x alc-git-repl=, type =status=
+  and close the window with =C-x 0=. Invoke the command again from the
+  same checkout. Your output should still be there.
+
+The double angle brackets are Org Babel's noweb syntax. For example,
+=<<terminal>>= inserts the code from the block named =terminal=.
+Press =C-c C-v v= inside a block to preview its expanded code.  The
+HTML export expands these references automatically.
+
+Press =C-c C-v t= to tangle a copy. Only the last block has a tangle
+target. It writes =git-repl.el= beside this file. SwanEmacs continues
+to load =alc-experimental.el=.
+
+* Give Git a terminal
+
+One line of Emacs Lisp gets us a working Git prompt.
+
+#+begin_src emacs-lisp :eval query :results silent
+  (ansi-term "git-repl" "git-demo")
+#+end_src
+
+~ansi-term~ opens a terminal buffer called =*git-demo*= and starts
+[[https://github.com/tj/git-extras/blob/main/Commands.md#git-repl][git-repl]], a program from [[https://github.com/tj/git-extras][git-extras]]. At its prompt, =status= runs
+=git status= and =log= runs =git log=. Git aliases work too.
+
+The terminal inherits the directory of the current buffer. Here's
+what Git reports when we ask how far below the root we are.
+
+#+begin_src shell :eval never-export :exports both :results output
+  git rev-parse --show-prefix
+#+end_src
+
+#+RESULTS:
+: notes/
+
+That matters if I type =add .=. Git will stage changes under =notes/= and leave
+the rest of the checkout alone.
+
+* Start at the root of the repository
+
+I'd like =add .= to cover the whole checkout regardless of which
+file I was editing. We can ask Git for the root before we start
+the terminal.
+
+#+begin_src emacs-lisp :eval never-export :exports both
+  (file-name-as-directory
+   (car (process-lines "git" "rev-parse" "--show-toplevel")))
+#+end_src
+
+#+RESULTS:
+: /home/alc/mnt/secure/src/.emacs.d/
+
+~process-lines~ returns Git's output as a list of lines. ~car~ takes
+the first one and ~file-name-as-directory~ adds a trailing slash.
+
+What happens if I invoke the command outside a working tree?
+
+#+name: git-root
+#+begin_src emacs-lisp :eval never-export :results silent
+  (defun alc-git-root ()
+    "Return the Git working tree root containing `default-directory', or nil."
+    (when-let* ((root (ignore-errors
+                        (car (process-lines "git" "rev-parse" "--show-toplevel")))))
+      (file-name-as-directory root)))
+#+end_src
+
+Git exits with an error. ~ignore-errors~ returns ~nil~ and ~when-let*~
+skips its body. That lets the caller decide what to do when there's
+no root.
+
+For the REPL, we want to stop there and explain why. Otherwise we
+bind ~default-directory~ to the root just long enough to launch the
+terminal. We'll also give this second terminal its own name.
+
+#+name: terminal
+#+begin_src emacs-lisp :exports none
+  (ansi-term "git-repl" name)
+#+end_src
+
+#+begin_src emacs-lisp :eval query :results silent
+  (let ((default-directory (or (alc-git-root)
+                               (user-error "Not inside a Git working tree")))
+        (name "git-root-demo"))
+    <<terminal>>)
+#+end_src
+
+Now =rev-parse --show-prefix= prints an empty line. The REPL starts
+at the root while the editing buffer keeps its original directory.
+
+* Come back to the same REPL
+
+Every call to ~ansi-term~ starts a new terminal with an empty
+history. To pick up where I left off, I need to find the buffer
+for this checkout /before/ calling ~ansi-term~.
+
+** Give the buffer a predictable name
+
+What should we use in place of =git-root-demo=? We already know the
+root of the checkout. Let's use it to build the name.
+
+#+begin_src emacs-lisp :eval never-export :exports both
+  (let* ((root (alc-git-root))
+         (name (concat "git-repl: " (abbreviate-file-name root))))
+    (concat "*" name "*"))
+#+end_src
+
+#+RESULTS:
+: *git-repl: ~/mnt/secure/src/.emacs.d/*
+
+~abbreviate-file-name~ shortens the home directory to =~/= when
+possible. Keeping the rest of the path distinguishes two checkouts
+even when their directories have the same name.
+
+We pass the name without stars to =ansi-term=. It adds the stars, so
+we include them in the lookup. A buried buffer is still a live
+buffer. =get-buffer= finds it just as easily as a visible one.
+
+** Separate starting from showing
+
+I'd like to keep =git-repl.org= on the left and open the REPL on the
+right. There's a catch. ~ansi-term~ immediately shows the terminal
+in the selected window. If we then open the same buffer on the
+right, we end up looking at the REPL twice.
+
+#+begin_example
+  Before launching       [    git-repl.org     ]
+  After ansi-term        [        REPL         ]
+  After opening on right [   REPL   |   REPL   ]
+#+end_example
+
+We can wrap our original ~ansi-term~ call in ~save-window-excursion~.
+That puts =git-repl.org= back in its window and leaves the REPL running.
+Let's make this a function that takes the name we just built and
+returns the new buffer.
+
+#+begin_src emacs-lisp
+  (defun alc-git-repl--start (name)
+    (save-window-excursion
+      <<terminal>>
+      (current-buffer)))
+#+end_src
+
+The order matters here. Right after ~ansi-term~ runs,
+~(current-buffer)~ gives us the REPL buffer. ~save-window-excursion~
+restores the window showing =git-repl.org= and returns that REPL buffer.
+
+** Show the new or existing REPL on the right
+
+Now we have two ways to get a buffer. ~get-buffer~ finds an existing
+REPL by name and ~alc-git-repl--start~ starts a new one. Here's the
+first version of the launcher.
+
+#+begin_src emacs-lisp
+  (let* ((default-directory (or (alc-git-root)
+                                (user-error "Not inside a Git working tree")))
+         (name (concat "git-repl: " (abbreviate-file-name default-directory)))
+         (buffer (get-buffer (concat "*" name "*"))))
+    (pop-to-buffer (or buffer (alc-git-repl--start name))
+                   '(display-buffer-in-side-window
+                     (side . right)
+                     (window-width . 0.5))))
+#+end_src
+
+The second ~or~ stops as soon as it finds a buffer. Only when
+~get-buffer~ returns ~nil~ do we call ~alc-git-repl--start~. Either
+way, ~pop-to-buffer~ shows and selects the result, asking for the
+right half of the frame.
+
+#+begin_example
+  After the starter      [    git-repl.org     ]
+  After pop-to-buffer    [git-repl.org|  REPL  ]
+#+end_example
+
+** Make quitting final
+
+Closing the right window leaves the REPL running. When I open it
+again, my command history is still there. But when I type =quit= at
+the Git prompt, the process exits and ~ansi-term~ leaves its buffer
+behind. Our next lookup would find a terminal with no process.
+
+Inside the starter, we'll keep track of the terminal buffer and
+its process. Emacs calls the process's /sentinel/ when its state
+changes.
+
+=add-function :after= leaves the terminal's own sentinel in place and
+runs our function afterwards. We change the sentinel on this one
+process. Other terminals keep their own sentinels.
+
+#+name: close-session
+#+begin_src emacs-lisp
+  ;; Kill the REPL buffer after the terminal's own exit cleanup runs.
+  (add-function :after (process-sentinel process)
+                (lambda (process _event)
+                  (when (and (memq (process-status process) '(exit signal))
+                             (buffer-live-p buffer))
+                    (kill-buffer buffer))))
+#+end_src
+
+The sentinel might run long after the starter has returned.
+Lexical binding lets the lambda remember exactly which =buffer= to
+kill, even if we're reading mail by then.
+
+Once the sentinel kills the buffer, ~get-buffer~ returns ~nil~.
+The next invocation starts a fresh session.
+
+* Copy a hash and use it at the prompt
+
+Suppose I want to inspect a commit I spotted in the log.
+
+#+begin_src shell :eval never-export :exports both :results output
+  git log -1 --oneline
+#+end_src
+
+#+RESULTS:
+: ac2c222 Add experimental Git REPL
+
+I'd like to select the short hash, copy it with =M-w= and paste it after
+=show= with =C-y=. In character mode most keys go straight to the
+terminal. For =M-w= the active region tells us when we want Emacs
+to intervene.
+
+#+name: copy-hash
+#+begin_src emacs-lisp
+  (defun alc-git-repl--copy ()
+    "Copy the active region or forward M-w to the terminal."
+    (interactive)
+    (if (use-region-p)
+        (call-interactively #'kill-ring-save)
+      (term-send-raw-meta)))
+#+end_src
+
+For the return trip, =term-paste= sends the text to the process.
+Inserting it into the display buffer would leave the command reader
+unaware of what we pasted.
+
+#+name: terminal-keys
+#+begin_src emacs-lisp
+  ;; Keep these character-mode bindings local to this REPL.
+  (setq-local term-raw-map (copy-keymap term-raw-map))
+  (keymap-set term-raw-map "M-w" #'alc-git-repl--copy)
+  (keymap-set term-raw-map "C-y" #'term-paste)
+  (use-local-map term-raw-map)
+#+end_src
+
+There are two steps to keeping those bindings local. Copying the
+map protects the shared keymap from mutation. Installing the copy
+makes the new bindings active in this terminal immediately.
+
+* Let Git ask Emacs to edit a file
+
+A commit message and an interactive rebase both need an editor.
+Opening nano inside =ansi-term= makes Emacs and nano compete for
+keys such as =C-x=. We can let Git wait while we edit in Emacs.
+
+[[https://github.com/magit/with-editor][with-editor]] supplies both ends of that conversation. We declare it
+separately and load it when starting a session.
+
+#+name: editor-package
+#+begin_src emacs-lisp
+  (use-package with-editor
+    :straight t)
+#+end_src
+
+** Before starting the process
+
+Git reads =GIT_EDITOR= for a commit message and can use
+=GIT_SEQUENCE_EDITOR= for the rebase plan. We set both while we
+launch the terminal. The child inherits them and Emacs restores
+its environment when the form returns.
+
+#+name: launch-with-editor
+#+begin_src emacs-lisp
+  ;; git-repl reads Git commands, so it cannot run a shell's export command.
+  (with-environment-variables
+      (("GIT_EDITOR" with-editor-sleeping-editor)
+       ("GIT_SEQUENCE_EDITOR" with-editor-sleeping-editor))
+    <<terminal>>)
+#+end_src
+
+** Once the process exists
+
+The sleeping editor prints a request containing the filename and
+waits. A process /filter/ receives output. This one recognizes the
+request and also handles ordinary terminal output.
+
+#+name: editor-filter
+#+begin_src emacs-lisp
+  (with-editor-set-process-filter process #'with-editor-emulate-terminal)
+#+end_src
+
+In the edit buffer, =C-c C-c= finishes and =C-c C-k= cancels.
+The waiting editor reports the result to Git. The same terminal
+then carries on with the command.
+
+* Read the repository at a glance
+
+Which branch am I on? What have I staged? How many commits have I
+yet to push? Let's turn the current state of this checkout into a
+single line above the terminal.
+
+** Ask Git once
+
+We'll keep Git's reply in a buffer-local variable for the examples
+below. That way the parser and the header see the same snapshot,
+even if the checkout changes while I'm writing.
+
+#+begin_src emacs-lisp :eval never-export :exports both
+  (setq-local repl-status-lines
+              (process-lines "git" "--no-optional-locks" "status"
+                             "--porcelain=v2" "--branch" "-uall"))
+  (string-join repl-status-lines "\n")
+#+end_src
+
+#+RESULTS:
+: # branch.oid ac2c222a681e60555efe294c89b966ed5873f310
+: # branch.head master
+: # branch.upstream github/master
+: # branch.ab +2 -0
+: 1 .M N... 100644 100644 100644 120219f8090b99274fde72d246ca8bb7dcd9f1ff 120219f8090b99274fde72d246ca8bb7dcd9f1ff ../lisp/alc/alc-experimental.el
+: ? .#git-repl.org
+: ? git-repl.html
+: ? git-repl.org
+
+Git's [[https://git-scm.com/docs/git-status#_porcelain_format_version_2][porcelain v2]] format gives us stable fields. =--branch= adds
+branch information. =-uall= counts individual untracked files even
+inside a new directory. =--no-optional-locks= avoids taking an
+optional index lock for a background status check.
+
+** Count changes
+
+For a line starting with =1=, read the next pair of characters
+independently. The first compares the index with HEAD, the second
+compares the working tree with the index. A period means unchanged.
+So =.M= is an unstaged edit, while =MM= means I staged an edit and
+then edited the same file again. Renames and copies start with =2=
+and use the same columns. Conflicts and untracked files have their
+own record types, =u= and =?=.
+
+Each =pcase= clause recognizes one kind of line. Inside an =rx=
+pattern, =(let index any)= captures a character as a string and
+gives it a name. We can ignore the filename entirely.
+
+#+name: parse-status
+#+begin_src emacs-lisp :eval never-export :results silent
+  (defun alc-git-repl--parse-status (lines)
+    "Return the branch and change counts from Git porcelain v2 LINES as a plist."
+    (let ((staged 0) (unstaged 0) (untracked 0) (conflicts 0)
+          (ahead 0) (behind 0) branch)
+      (dolist (line lines)
+        (pcase line
+          ((rx bos "# branch.head " (let name (+ any)))
+           (setq branch name))
+          ((rx bos "# branch.ab +" (let plus (+ digit)) " -" (let minus (+ digit)))
+           (setq ahead (string-to-number plus)
+                 behind (string-to-number minus)))
+          ;; A tracked file can have both staged and unstaged changes.
+          ((rx bos (any "12") " " (let index any) (let worktree any))
+           (unless (equal index ".") (cl-incf staged))
+           (unless (equal worktree ".") (cl-incf unstaged)))
+          ((rx bos "? ") (cl-incf untracked))
+          ((rx bos "u ") (cl-incf conflicts))))
+      (list :branch branch :ahead ahead :behind behind
+            :staged staged :unstaged unstaged
+            :untracked untracked :conflicts conflicts)))
+#+end_src
+
+Here's what remains of Git's reply once we count the changes and
+discard the filenames.
+
+#+begin_src emacs-lisp :eval never-export :exports both :results verbatim
+  (alc-git-repl--parse-status repl-status-lines)
+#+end_src
+
+#+RESULTS:
+: (:branch "master" :ahead 2 :behind 0 :staged 0 :unstaged 1 :untracked 3 :conflicts 0)
+
+** Turn counts into badges
+
+=cl-destructuring-bind= gives each property a local name. The
+local function =badge= handles the rule shared by all six counts.
+Zero takes no space. A positive count gets a symbol, a face and a
+tooltip.
+
+#+name: format-header
+#+begin_src emacs-lisp :eval never-export :results silent
+  (defun alc-git-repl--header (status)
+    "Format the parsed STATUS plist for the REPL header."
+    (cl-destructuring-bind (&key branch ahead behind staged unstaged untracked conflicts)
+        status
+      (cl-flet ((badge (count symbol face label)
+                  (when (> count 0)
+                    (propertize (format "  %s%d" symbol count)
+                                'face face 'help-echo label))))
+        (concat "  " (file-name-nondirectory (directory-file-name default-directory))
+                (propertize (concat "  ⎇ " branch) 'face 'font-lock-function-name-face)
+                (when (zerop (+ staged unstaged untracked conflicts))
+                  (propertize "  ✓" 'face 'success 'help-echo "Clean working tree"))
+                (badge conflicts "✖" 'error "Conflicts")
+                (badge staged "●" 'success "Staged")
+                (badge unstaged "✚" 'warning "Unstaged")
+                (badge untracked "?" 'shadow "Untracked")
+                (badge ahead "↑" 'font-lock-constant-face "Ahead of upstream")
+                (badge behind "↓" 'warning "Behind upstream")))))
+#+end_src
+
+The terminal runs at the root, so we'll give the formatter that
+same directory. ~substring-no-properties~ strips the colors and
+tooltips so we can see the text alone.
+
+#+begin_src emacs-lisp :eval never-export :exports both
+  (let ((default-directory (alc-git-root)))
+    (substring-no-properties
+     (alc-git-repl--header
+      (alc-git-repl--parse-status repl-status-lines))))
+#+end_src
+
+#+RESULTS:
+:   .emacs.d  ⎇ master  ✚1  ?3  ↑2
+
+Read this back against the property list. The local counts determine
+whether we see a check mark. The arrows tell us how far the branch
+is ahead of or behind its upstream. A clean tree can still have
+commits to push.
+
+** Install the header
+
+We now have a string. Store it in the terminal buffer so that
+Emacs can redraw the header as often as it likes without running
+Git again. A percent sign has a special meaning in a header line,
+so we double it even when it came from a branch name.
+
+#+name: refresh-header
+#+begin_src emacs-lisp
+  (defun alc-git-repl--refresh (buffer)
+    "Update BUFFER's header without running Git during redisplay."
+    (when (and (buffer-live-p buffer) (get-buffer-window buffer t))
+      (with-current-buffer buffer
+        (let ((lines (ignore-errors
+                       (process-lines "git" "--no-optional-locks" "status"
+                                      "--porcelain=v2" "--branch" "-uall"))))
+          (setq-local header-line-format
+                      (if lines
+                          (let ((status (alc-git-repl--parse-status lines)))
+                            (string-replace "%" "%%" (alc-git-repl--header status)))
+                        "  Git status unavailable"))))))
+#+end_src
+
+* Refresh after a burst of output
+
+Opening the REPL gives us an obvious moment to refresh. What about
+the next command? We already have a filter that sees the output,
+but a single =log= can send it many chunks.
+
+Suppose three chunks arrive at 0, 80 and 120 milliseconds. Each
+arrival cancels the previous timer and starts a fresh one.
+
+|----------------+-----------------|
+| Output arrives | Pending refresh |
+|----------------+-----------------|
+| 0 ms           | 300 ms          |
+| 80 ms          | 380 ms          |
+| 120 ms         | 420 ms          |
+|----------------+-----------------|
+
+Only the last timer gets to run. This is called /debouncing/.
+We keep the pending timer in a local variable inside the starter.
+The filter remembers it between calls, just as the sentinel
+remembers the buffer.
+
+#+name: debounce-refresh
+#+begin_src emacs-lisp
+  ;; Wait for terminal output to settle before refreshing the header.
+  (add-function :after (process-filter process)
+                (lambda (_process _output)
+                  (when timer (cancel-timer timer))
+                  (setq timer (run-at-time 0.3 nil #'alc-git-repl--refresh buffer))))
+#+end_src
+
+The =nil= after =0.3= makes the timer fire once. Silence is only
+a guess that the command finished. A pause in a long command can
+trigger an extra refresh. A change made elsewhere can go unnoticed
+until the terminal produces output or we reopen it.
+
+The timer delays the work. The Git call itself is synchronous.
+If we quit or hide the buffer before the timer fires, the first
+line of =alc-git-repl--refresh= skips that work.
+
+* Put the pieces together
+
+** What happens once per session?
+
+Return to the little starter. We still launch a terminal inside
+=save-window-excursion= and return its buffer. Now the process
+inherits the editor settings, the buffer gets its own keys and
+the two callbacks share a reference to the buffer. Each session
+has its own timer, so output in one checkout leaves another alone.
+
+#+name: start-session
+#+begin_src emacs-lisp
+  (defun alc-git-repl--start (name)
+    "Start a Git REPL named NAME and return its buffer."
+    (require 'with-editor)
+    (save-window-excursion
+      <<launch-with-editor>>
+      <<terminal-keys>>
+      (let* ((buffer (current-buffer))
+             (process (get-buffer-process buffer))
+             timer)
+        <<editor-filter>>
+        <<debounce-refresh>>
+        <<close-session>>
+        buffer)))
+#+end_src
+
+** What happens every time?
+
+The launcher has gained one line after =pop-to-buffer=. By then the
+terminal is visible, so the initial refresh works equally well
+for a brand new session and one we just unburied.
+
+#+name: open-session
+#+begin_src emacs-lisp
+  (defun alc-git-repl ()
+    "Start or reveal the current working tree's Git REPL on the right."
+    (interactive)
+    (let* ((default-directory (or (alc-git-root)
+                                  (user-error "Not inside a Git working tree")))
+           (name (concat "git-repl: " (abbreviate-file-name default-directory)))
+           (buffer (get-buffer (concat "*" name "*"))))
+      (pop-to-buffer (or buffer (alc-git-repl--start name))
+                     '(display-buffer-in-side-window
+                       (side . right)
+                       (window-width . 0.5)))
+      (alc-git-repl--refresh (current-buffer))))
+#+end_src
+
+** The complete implementation
+
+The root helper is useful on its own. The REPL command and all
+its private helpers live inside the same conditional declaration.
+If =git-repl= is missing when the configuration loads, none of
+those REPL functions are defined. The configuration uses straight.el
+to install =with-editor=.
+
+#+begin_src emacs-lisp :tangle git-repl.el
+  ;;; git-repl.el --- Git REPL from the Org walkthrough -*- lexical-binding: t; -*-
+
+  ;; * Git
+
+  <<git-root>>
+
+  <<editor-package>>
+
+  (use-package emacs
+    ;; git repl is provided by https://github.com/tj/git-extras
+    :if (executable-find "git-repl")
+    :demand t
+    :config
+    <<parse-status>>
+
+    <<format-header>>
+
+    <<refresh-header>>
+
+    <<copy-hash>>
+
+    <<start-session>>
+
+    <<open-session>>)
+#+end_src
